@@ -7,13 +7,16 @@
   "n8n_section",
   "n8n_base_url",
   "n8n_webhook_secret",
+  "column_break_n8n",
   "discovery_webhook_path",
   "publish_webhook_path",
   "ai_providers_section",
   "default_llm_provider",
+  "column_break_ai",
   "default_image_provider",
   "governance_section",
   "require_manual_approval",
+  "column_break_gov",
   "default_revenue_share_pct"
  ],
  "fields": [
@@ -32,6 +35,10 @@
    "fieldname": "n8n_webhook_secret",
    "fieldtype": "Password",
    "label": "n8n Webhook Secret"
+  },
+  {
+   "fieldname": "column_break_n8n",
+   "fieldtype": "Column Break"
   },
   {
    "default": "/webhook/ai-marketing/discovery",
@@ -58,6 +65,10 @@
    "options": "Auto\nOpenAI\nGemini\nClaude"
   },
   {
+   "fieldname": "column_break_ai",
+   "fieldtype": "Column Break"
+  },
+  {
    "default": "Gemini (Nano Banana)",
    "fieldname": "default_image_provider",
    "fieldtype": "Select",
@@ -77,6 +88,10 @@
    "label": "Require Manual Approval Before Publishing"
   },
   {
+   "fieldname": "column_break_gov",
+   "fieldtype": "Column Break"
+  },
+  {
    "default": "5",
    "fieldname": "default_revenue_share_pct",
    "fieldtype": "Percent",
@@ -85,7 +100,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-15 13:30:00.000000",
+ "modified": "2026-12-15 14:44:00.000000",
  "modified_by": "Administrator",
  "module": "AI Marketing",
  "name": "AI Marketing Settings",

@@ -8,6 +8,8 @@
   "brand_name",
   "company",
   "industry",
+  "default_project",
+  "default_campaign",
   "column_break_1",
   "has_website",
   "website_url",
@@ -55,6 +57,18 @@
    "in_list_view": 1,
    "label": "Industry / Activity",
    "reqd": 1
+  },
+  {
+   "fieldname": "default_project",
+   "fieldtype": "Link",
+   "label": "Default Marketing Project",
+   "options": "Project"
+  },
+  {
+   "fieldname": "default_campaign",
+   "fieldtype": "Link",
+   "label": "Default Campaign",
+   "options": "Campaign"
   },
   {
    "fieldname": "column_break_1",

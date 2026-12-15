@@ -8,6 +8,9 @@
   "brand_profile",
   "campaign",
   "item_code",
+  "coupon_code",
+  "newsletter",
+  "task",
   "column_break_1",
   "channel",
   "content_type",
@@ -47,6 +50,25 @@
    "fieldtype": "Link",
    "label": "Linked Item / Service",
    "options": "Item"
+  },
+  {
+   "fieldname": "coupon_code",
+   "fieldtype": "Link",
+   "label": "Coupon Code",
+   "options": "Coupon Code"
+  },
+  {
+   "depends_on": "eval:doc.content_type=='Newsletter'",
+   "fieldname": "newsletter",
+   "fieldtype": "Link",
+   "label": "Newsletter",
+   "options": "Newsletter"
+  },
+  {
+   "fieldname": "task",
+   "fieldtype": "Link",
+   "label": "Linked Task",
+   "options": "Task"
   },
   {
    "fieldname": "column_break_1",

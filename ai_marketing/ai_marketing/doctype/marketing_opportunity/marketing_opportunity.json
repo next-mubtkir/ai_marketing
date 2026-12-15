@@ -7,6 +7,8 @@
  "field_order": [
   "brand_profile",
   "source_agent",
+  "campaign",
+  "task",
   "column_break_1",
   "urgency",
   "status",
@@ -33,6 +35,18 @@
    "label": "Source Agent",
    "options": "Agent-02: Trend Scout\nAgent-03: Competitor Analyst",
    "reqd": 1
+  },
+  {
+   "fieldname": "campaign",
+   "fieldtype": "Link",
+   "label": "Campaign",
+   "options": "Campaign"
+  },
+  {
+   "fieldname": "task",
+   "fieldtype": "Link",
+   "label": "Linked Task",
+   "options": "Task"
   },
   {
    "fieldname": "column_break_1",

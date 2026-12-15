@@ -122,6 +122,18 @@ def get_erpnext_marketing_context(brand_profile: str) -> dict:
 	return {
 		"brand_profile": profile.as_dict(),
 		"items": items,
+		"campaigns": frappe.get_list("Campaign", fields=["name", "campaign_name", "description"], limit_page_length=20),
+		"coupon_codes": frappe.get_list(
+			"Coupon Code",
+			fields=["name", "coupon_name", "coupon_code", "pricing_rule", "valid_from", "valid_upto"],
+			limit_page_length=20,
+		),
+		"pricing_rules": frappe.get_list(
+			"Pricing Rule",
+			filters={"disable": 0, "selling": 1},
+			fields=["name", "title", "discount_percentage", "discount_amount", "valid_from", "valid_upto"],
+			limit_page_length=20,
+		),
 	}
 
 
