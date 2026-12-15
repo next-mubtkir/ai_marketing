@@ -1,0 +1,165 @@
+{
+ "actions": [],
+ "autoname": "MKT-REV-.YYYY.-.#####",
+ "creation": "2026-12-15 13:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "brand_profile",
+  "company",
+  "column_break_1",
+  "from_date",
+  "to_date",
+  "calculation_method",
+  "baseline_section",
+  "baseline_monthly_sales",
+  "total_sales_invoices",
+  "attributed_sales",
+  "column_break_calc",
+  "incremental_sales",
+  "billable_sales_base",
+  "share_percentage",
+  "commission_amount",
+  "notes",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "brand_profile",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Brand Profile",
+   "options": "Brand Market Profile",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "brand_profile.company",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "From Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "To Date",
+   "reqd": 1
+  },
+  {
+   "default": "Incremental Above Baseline",
+   "fieldname": "calculation_method",
+   "fieldtype": "Select",
+   "label": "Calculation Method",
+   "options": "Direct Attribution (UTM/Lead/Coupon)\nIncremental Above Baseline\nHybrid (Direct + Incremental)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "baseline_section",
+   "fieldtype": "Section Break",
+   "label": "Sales & Commission Calculation"
+  },
+  {
+   "default": "0",
+   "fieldname": "baseline_monthly_sales",
+   "fieldtype": "Currency",
+   "label": "Baseline Monthly Sales (Pre-Marketing)"
+  },
+  {
+   "fieldname": "total_sales_invoices",
+   "fieldtype": "Currency",
+   "label": "Total Net Sales Invoices",
+   "read_only": 1
+  },
+  {
+   "fieldname": "attributed_sales",
+   "fieldtype": "Currency",
+   "label": "Directly Attributed Sales (Leads/Coupons)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_calc",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "incremental_sales",
+   "fieldtype": "Currency",
+   "label": "Incremental Sales Above Baseline",
+   "read_only": 1
+  },
+  {
+   "fieldname": "billable_sales_base",
+   "fieldtype": "Currency",
+   "label": "Billable Sales Base",
+   "read_only": 1
+  },
+  {
+   "default": "5",
+   "fieldname": "share_percentage",
+   "fieldtype": "Percent",
+   "label": "Agreed Share (%)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "commission_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Commission Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Marketing Revenue Share",
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-15 13:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "AI Marketing",
+ "name": "Marketing Revenue Share",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

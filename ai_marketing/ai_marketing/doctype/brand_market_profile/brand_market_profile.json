@@ -1,0 +1,211 @@
+{
+ "actions": [],
+ "autoname": "field:brand_name",
+ "creation": "2026-12-15 13:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "brand_name",
+  "company",
+  "industry",
+  "column_break_1",
+  "has_website",
+  "website_url",
+  "wordpress_url",
+  "social_links_section",
+  "instagram_url",
+  "tiktok_url",
+  "snapchat_url",
+  "x_url",
+  "linkedin_url",
+  "column_break_social",
+  "youtube_url",
+  "facebook_url",
+  "telegram_url",
+  "whatsapp_number",
+  "google_maps_url",
+  "positioning_section",
+  "saudi_dialect",
+  "target_audience",
+  "competitors_urls",
+  "forbidden_words",
+  "audit_section",
+  "audit_status",
+  "ai_audit_summary"
+ ],
+ "fields": [
+  {
+   "fieldname": "brand_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Brand / Activity Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "industry",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Industry / Activity",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "has_website",
+   "fieldtype": "Check",
+   "label": "Has Website?"
+  },
+  {
+   "depends_on": "eval:doc.has_website==1",
+   "fieldname": "website_url",
+   "fieldtype": "Data",
+   "label": "Website URL"
+  },
+  {
+   "depends_on": "eval:doc.has_website==1",
+   "fieldname": "wordpress_url",
+   "fieldtype": "Data",
+   "label": "WordPress Site URL (for SEO Publishing)"
+  },
+  {
+   "fieldname": "social_links_section",
+   "fieldtype": "Section Break",
+   "label": "Social & Community Links"
+  },
+  {
+   "fieldname": "instagram_url",
+   "fieldtype": "Data",
+   "label": "Instagram URL"
+  },
+  {
+   "fieldname": "tiktok_url",
+   "fieldtype": "Data",
+   "label": "TikTok URL"
+  },
+  {
+   "fieldname": "snapchat_url",
+   "fieldtype": "Data",
+   "label": "Snapchat URL"
+  },
+  {
+   "fieldname": "x_url",
+   "fieldtype": "Data",
+   "label": "X (Twitter) URL"
+  },
+  {
+   "fieldname": "linkedin_url",
+   "fieldtype": "Data",
+   "label": "LinkedIn URL"
+  },
+  {
+   "fieldname": "column_break_social",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "youtube_url",
+   "fieldtype": "Data",
+   "label": "YouTube URL"
+  },
+  {
+   "fieldname": "facebook_url",
+   "fieldtype": "Data",
+   "label": "Facebook URL"
+  },
+  {
+   "fieldname": "telegram_url",
+   "fieldtype": "Data",
+   "label": "Telegram Channel / Group URL"
+  },
+  {
+   "fieldname": "whatsapp_number",
+   "fieldtype": "Data",
+   "label": "WhatsApp Business Number"
+  },
+  {
+   "fieldname": "google_maps_url",
+   "fieldtype": "Data",
+   "label": "Google Business Profile URL"
+  },
+  {
+   "fieldname": "positioning_section",
+   "fieldtype": "Section Break",
+   "label": "Saudi Market Voice & Competitors"
+  },
+  {
+   "default": "لهجة سعودية بيضاء",
+   "fieldname": "saudi_dialect",
+   "fieldtype": "Select",
+   "label": "Brand Tone / Dialect",
+   "options": "لهجة سعودية بيضاء\nفصحى عصرية\nلهجة شبابية خفيفة\nلهجة رسمية B2B"
+  },
+  {
+   "fieldname": "target_audience",
+   "fieldtype": "Small Text",
+   "label": "Target Audience & Key Selling Points"
+  },
+  {
+   "description": "One competitor website or social link per line",
+   "fieldname": "competitors_urls",
+   "fieldtype": "Small Text",
+   "label": "Competitor Links"
+  },
+  {
+   "fieldname": "forbidden_words",
+   "fieldtype": "Small Text",
+   "label": "Forbidden Words / Compliance Rules"
+  },
+  {
+   "fieldname": "audit_section",
+   "fieldtype": "Section Break",
+   "label": "Agent-01 Discovery & Audit"
+  },
+  {
+   "default": "Pending",
+   "fieldname": "audit_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Audit Status",
+   "options": "Pending\nIn Progress\nCompleted\nFailed"
+  },
+  {
+   "fieldname": "ai_audit_summary",
+   "fieldtype": "Text Editor",
+   "label": "AI Discovery & Audit Summary"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-15 13:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "AI Marketing",
+ "name": "Brand Market Profile",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

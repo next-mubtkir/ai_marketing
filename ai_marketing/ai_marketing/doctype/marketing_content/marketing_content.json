@@ -1,0 +1,175 @@
+{
+ "actions": [],
+ "autoname": "MKT-CNT-.YYYY.-.#####",
+ "creation": "2026-12-15 13:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "brand_profile",
+  "campaign",
+  "item_code",
+  "column_break_1",
+  "channel",
+  "content_type",
+  "status",
+  "scheduled_at",
+  "content_section",
+  "title",
+  "body",
+  "media_attachment",
+  "ai_image_prompt",
+  "video_script",
+  "approval_section",
+  "approved_by",
+  "approved_at",
+  "column_break_pub",
+  "published_url",
+  "utm_campaign"
+ ],
+ "fields": [
+  {
+   "fieldname": "brand_profile",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Brand Profile",
+   "options": "Brand Market Profile",
+   "reqd": 1
+  },
+  {
+   "fieldname": "campaign",
+   "fieldtype": "Link",
+   "label": "ERPNext Campaign",
+   "options": "Campaign"
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "label": "Linked Item / Service",
+   "options": "Item"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "channel",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Channel",
+   "options": "WordPress\nInstagram\nTikTok\nSnapchat\nX (Twitter)\nLinkedIn\nFacebook\nYouTube Shorts\nTelegram\nWhatsApp Business\nGoogle Business Profile\nDiscord\nReddit\nQuora\nEmail",
+   "reqd": 1
+  },
+  {
+   "default": "Social Post",
+   "fieldname": "content_type",
+   "fieldtype": "Select",
+   "label": "Content Type",
+   "options": "Social Post\nSEO Article\nVideo Script / Reel\nCommunity Post\nNewsletter"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nWaiting Visuals\nPending Human Approval\nApproved\nPublished\nRejected"
+  },
+  {
+   "fieldname": "scheduled_at",
+   "fieldtype": "Datetime",
+   "label": "Scheduled Publish Time"
+  },
+  {
+   "fieldname": "content_section",
+   "fieldtype": "Section Break",
+   "label": "Content & Visuals"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Title / Hook",
+   "reqd": 1
+  },
+  {
+   "fieldname": "body",
+   "fieldtype": "Text Editor",
+   "label": "Post / Article Body"
+  },
+  {
+   "fieldname": "media_attachment",
+   "fieldtype": "Attach",
+   "label": "Media / Image / Video"
+  },
+  {
+   "fieldname": "ai_image_prompt",
+   "fieldtype": "Small Text",
+   "label": "AI Image Prompt / Design Brief"
+  },
+  {
+   "fieldname": "video_script",
+   "fieldtype": "Long Text",
+   "label": "Video / Reel Script"
+  },
+  {
+   "fieldname": "approval_section",
+   "fieldtype": "Section Break",
+   "label": "Approval & Publishing Log"
+  },
+  {
+   "fieldname": "approved_by",
+   "fieldtype": "Link",
+   "label": "Approved By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approved_at",
+   "fieldtype": "Datetime",
+   "label": "Approved At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_pub",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "published_url",
+   "fieldtype": "Data",
+   "label": "Published URL",
+   "read_only": 1
+  },
+  {
+   "fieldname": "utm_campaign",
+   "fieldtype": "Data",
+   "label": "UTM Campaign Tag"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-15 13:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "AI Marketing",
+ "name": "Marketing Content",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

@@ -1,0 +1,104 @@
+{
+ "actions": [],
+ "autoname": "MKT-OPP-.YYYY.-.#####",
+ "creation": "2026-12-15 13:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "brand_profile",
+  "source_agent",
+  "column_break_1",
+  "urgency",
+  "status",
+  "details_section",
+  "title",
+  "reference_url",
+  "recommended_angle"
+ ],
+ "fields": [
+  {
+   "fieldname": "brand_profile",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Brand Profile",
+   "options": "Brand Market Profile",
+   "reqd": 1
+  },
+  {
+   "fieldname": "source_agent",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Source Agent",
+   "options": "Agent-02: Trend Scout\nAgent-03: Competitor Analyst",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Medium",
+   "fieldname": "urgency",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Urgency",
+   "options": "High\nMedium\nLow"
+  },
+  {
+   "default": "New",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "New\nAccepted\nConverted to Content\nDismissed"
+  },
+  {
+   "fieldname": "details_section",
+   "fieldtype": "Section Break",
+   "label": "Opportunity Details"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Opportunity / Trend / Insight",
+   "reqd": 1
+  },
+  {
+   "fieldname": "reference_url",
+   "fieldtype": "Data",
+   "label": "Reference URL"
+  },
+  {
+   "fieldname": "recommended_angle",
+   "fieldtype": "Text Editor",
+   "label": "Recommended Marketing Angle"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-15 13:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "AI Marketing",
+ "name": "Marketing Opportunity",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

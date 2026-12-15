@@ -1,0 +1,62 @@
+{
+ "charts": [],
+ "content": "[{\"id\":\"ai_mkt_header\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>AI Marketing Department</b></span>\",\"col\":12}},{\"id\":\"ai_mkt_sc_1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Brand Market Profile\",\"col\":4}},{\"id\":\"ai_mkt_sc_2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Marketing Content\",\"col\":4}},{\"id\":\"ai_mkt_sc_3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Marketing Opportunity\",\"col\":4}},{\"id\":\"ai_mkt_sc_4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Marketing Revenue Share\",\"col\":4}},{\"id\":\"ai_mkt_sc_5\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"AI Marketing Settings\",\"col\":4}}]",
+ "creation": "2026-12-15 13:30:00.000000",
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "share",
+ "idx": 0,
+ "is_hidden": 0,
+ "label": "AI Marketing",
+ "links": [],
+ "modified": "2026-12-15 13:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "AI Marketing",
+ "name": "AI Marketing",
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 20,
+ "shortcuts": [
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "label": "Brand Market Profile",
+   "link_to": "Brand Market Profile",
+   "type": "DocType"
+  },
+  {
+   "color": "Green",
+   "doc_view": "List",
+   "label": "Marketing Content",
+   "link_to": "Marketing Content",
+   "type": "DocType"
+  },
+  {
+   "color": "Orange",
+   "doc_view": "List",
+   "label": "Marketing Opportunity",
+   "link_to": "Marketing Opportunity",
+   "type": "DocType"
+  },
+  {
+   "color": "Purple",
+   "doc_view": "List",
+   "label": "Marketing Revenue Share",
+   "link_to": "Marketing Revenue Share",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "Single",
+   "label": "AI Marketing Settings",
+   "link_to": "AI Marketing Settings",
+   "type": "DocType"
+  }
+ ],
+ "title": "AI Marketing"
+}
