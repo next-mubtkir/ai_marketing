@@ -11,6 +11,12 @@
   "default_project",
   "default_campaign",
   "column_break_1",
+  "erp_source_mode",
+  "target_item_group",
+  "external_erpnext_url",
+  "external_api_key",
+  "external_api_secret",
+  "manual_products_services",
   "has_website",
   "website_url",
   "wordpress_url",
@@ -29,8 +35,12 @@
   "positioning_section",
   "saudi_dialect",
   "target_audience",
+  "competitors_count",
   "competitors_urls",
   "forbidden_words",
+  "listening_section",
+  "listening_window_days",
+  "listening_keywords",
   "audit_section",
   "audit_status",
   "ai_audit_summary"
@@ -45,6 +55,7 @@
    "unique": 1
   },
   {
+   "depends_on": "eval:doc.erp_source_mode=='Same ERPNext Site'",
    "fieldname": "company",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -59,12 +70,14 @@
    "reqd": 1
   },
   {
+   "depends_on": "eval:doc.erp_source_mode=='Same ERPNext Site'",
    "fieldname": "default_project",
    "fieldtype": "Link",
    "label": "Default Marketing Project",
    "options": "Project"
   },
   {
+   "depends_on": "eval:doc.erp_source_mode=='Same ERPNext Site'",
    "fieldname": "default_campaign",
    "fieldtype": "Link",
    "label": "Default Campaign",
@@ -73,6 +86,48 @@
   {
    "fieldname": "column_break_1",
    "fieldtype": "Column Break"
+  },
+  {
+   "default": "Same ERPNext Site",
+   "fieldname": "erp_source_mode",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Data Source Mode",
+   "options": "Same ERPNext Site\nExternal ERPNext API\nNo ERPNext (Manual)"
+  },
+  {
+   "depends_on": "eval:doc.erp_source_mode!='No ERPNext (Manual)'",
+   "description": "Leave empty to market all active sales items, or specify an Item Group to focus marketing on.",
+   "fieldname": "target_item_group",
+   "fieldtype": "Link",
+   "label": "Target Item Group",
+   "options": "Item Group"
+  },
+  {
+   "depends_on": "eval:doc.erp_source_mode=='External ERPNext API'",
+   "description": "Example: https://client.erpnext.com",
+   "fieldname": "external_erpnext_url",
+   "fieldtype": "Data",
+   "label": "External ERPNext URL"
+  },
+  {
+   "depends_on": "eval:doc.erp_source_mode=='External ERPNext API'",
+   "fieldname": "external_api_key",
+   "fieldtype": "Data",
+   "label": "External API Key"
+  },
+  {
+   "depends_on": "eval:doc.erp_source_mode=='External ERPNext API'",
+   "fieldname": "external_api_secret",
+   "fieldtype": "Password",
+   "label": "External API Secret"
+  },
+  {
+   "depends_on": "eval:doc.erp_source_mode=='No ERPNext (Manual)'",
+   "description": "Enter products/services, prices, and key offers manually when the client has no ERPNext.",
+   "fieldname": "manual_products_services",
+   "fieldtype": "Small Text",
+   "label": "Manual Products & Services"
   },
   {
    "default": "1",
@@ -169,7 +224,13 @@
    "label": "Target Audience & Key Selling Points"
   },
   {
-   "description": "One competitor website or social link per line",
+   "default": "3",
+   "fieldname": "competitors_count",
+   "fieldtype": "Int",
+   "label": "Competitors Count to Suggest"
+  },
+  {
+   "description": "One competitor website or social link per line (or leave empty for AI suggestion)",
    "fieldname": "competitors_urls",
    "fieldtype": "Small Text",
    "label": "Competitor Links"
@@ -178,6 +239,24 @@
    "fieldname": "forbidden_words",
    "fieldtype": "Small Text",
    "label": "Forbidden Words / Compliance Rules"
+  },
+  {
+   "fieldname": "listening_section",
+   "fieldtype": "Section Break",
+   "label": "Recent Posts & Social Listening (Agent-10)"
+  },
+  {
+   "default": "7",
+   "description": "Fetch recent posts talking about this industry within the last N days.",
+   "fieldname": "listening_window_days",
+   "fieldtype": "Int",
+   "label": "Search Window (Days)"
+  },
+  {
+   "description": "Keywords/phrases to monitor across recent posts (one per line or comma-separated).",
+   "fieldname": "listening_keywords",
+   "fieldtype": "Small Text",
+   "label": "Listening Keywords"
   },
   {
    "fieldname": "audit_section",
@@ -199,7 +278,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-15 13:30:00.000000",
+ "modified": "2026-12-16 21:35:00.000000",
  "modified_by": "Administrator",
  "module": "AI Marketing",
  "name": "Brand Market Profile",

@@ -1,3 +1,4 @@
+import json
 import frappe
 from frappe import _
 from frappe.utils import cint, get_url, now_datetime
@@ -16,6 +17,77 @@ def _require_str(value, field_label: str) -> str:
 	if not isinstance(value, str) or not value.strip():
 		frappe.throw(_("{0} must be a non-empty string.").format(field_label))
 	return value.strip()
+
+
+def _safe_profile_dict(profile) -> dict:
+	data = profile.as_dict()
+	data.pop("external_api_secret", None)
+	return data
+
+
+def _fetch_items_for_profile(profile, limit: int = 100) -> list:
+	"""Fetch items according to profile.erp_source_mode and optional target_item_group."""
+	mode = profile.erp_source_mode or "Same ERPNext Site"
+	item_group = (profile.target_item_group or "").strip()
+
+	if mode == "No ERPNext (Manual)":
+		return []
+
+	if mode == "External ERPNext API":
+		base_url = (profile.external_erpnext_url or "").strip().rstrip("/")
+		api_key = (profile.external_api_key or "").strip()
+		api_secret = profile.get_password("external_api_secret", raise_exception=False) or ""
+		if not (base_url and api_key and api_secret):
+			return []
+
+		filters = [["disabled", "=", 0], ["is_sales_item", "=", 1]]
+		if item_group:
+			filters.append(["item_group", "=", item_group])
+
+		try:
+			resp = requests.get(
+				f"{base_url}/api/resource/Item",
+				params={
+					"fields": json.dumps(
+						["name", "item_name", "item_group", "description", "standard_rate", "image"]
+					),
+					"filters": json.dumps(filters),
+					"limit_page_length": min(max(cint(limit), 1), 100),
+				},
+				headers={"Authorization": f"token {api_key}:{api_secret}"},
+				timeout=12,
+			)
+			resp.raise_for_status()
+			return resp.json().get("data", [])
+		except Exception:
+			frappe.log_error(frappe.get_traceback(), "AI Marketing: External ERPNext API fetch failed")
+			return []
+
+	# Default: Same ERPNext Site
+	group_clause = "AND i.item_group = %s" if item_group else ""
+	params = [item_group] if item_group else []
+	params.append(min(max(cint(limit), 1), 100))
+
+	return frappe.db.sql(
+		f"""
+		SELECT
+			i.name,
+			i.item_name,
+			i.item_group,
+			i.description,
+			i.standard_rate,
+			i.image,
+			COALESCE(SUM(b.actual_qty), 0) AS total_stock
+		FROM `tabItem` i
+		LEFT JOIN `tabBin` b ON b.item_code = i.name
+		WHERE i.disabled = 0 AND i.is_sales_item = 1 {group_clause}
+		GROUP BY i.name
+		ORDER BY i.modified DESC
+		LIMIT %s
+		""",
+		tuple(params),
+		as_dict=True,
+	)
 
 
 @frappe.whitelist()
@@ -49,16 +121,11 @@ def _send_discovery_webhook(brand_profile: str, site_url: str) -> None:
 		path = "/" + path
 	webhook_url = settings.n8n_base_url.rstrip("/") + path
 
-	items = frappe.get_all(
-		"Item",
-		filters={"disabled": 0, "is_sales_item": 1},
-		fields=["name", "item_name", "item_group", "description", "standard_rate", "image"],
-		limit=50,
-	)
+	items = _fetch_items_for_profile(doc, limit=50)
 
 	payload = {
 		"site_url": site_url,
-		"brand_profile": doc.as_dict(),
+		"brand_profile": _safe_profile_dict(doc),
 		"items_sample": items,
 		"llm_provider": settings.default_llm_provider,
 		"image_provider": settings.default_image_provider,
@@ -80,9 +147,12 @@ def _send_discovery_webhook(brand_profile: str, site_url: str) -> None:
 
 @frappe.whitelist()
 def save_discovery_audit(
-	brand_profile: str, ai_audit_summary: str, audit_status: str = "Completed"
+	brand_profile: str,
+	ai_audit_summary: str,
+	audit_status: str = "Completed",
+	competitors_urls: str = "",
 ) -> dict:
-	"""Webhook callback for n8n Agent-01 to save audit results back to ERPNext."""
+	"""Webhook callback for n8n Agent-01 to save audit results and suggested competitors."""
 	brand_profile = _require_str(brand_profile, _("Brand Profile"))
 	if audit_status not in ("Pending", "In Progress", "Completed", "Failed"):
 		frappe.throw(_("Invalid audit status: {0}").format(audit_status))
@@ -90,51 +160,44 @@ def save_discovery_audit(
 	doc = frappe.get_doc("Brand Market Profile", brand_profile)
 	doc.ai_audit_summary = ai_audit_summary
 	doc.audit_status = audit_status
+	if competitors_urls and not (doc.competitors_urls or "").strip():
+		doc.competitors_urls = competitors_urls.strip()
 	doc.save()
 	return {"status": "saved", "brand_profile": brand_profile}
 
 
 @frappe.whitelist()
 def get_erpnext_marketing_context(brand_profile: str) -> dict:
-	"""Return active items, stock levels, and brand profile for n8n AI agents."""
+	"""Return active items (filtered by group/mode), campaigns, and offers for n8n AI agents."""
 	brand_profile = _require_str(brand_profile, _("Brand Profile"))
 	profile = frappe.get_doc("Brand Market Profile", brand_profile)
 	profile.check_permission("read")
 	frappe.has_permission("Item", "read", throw=True)
 
-	items = frappe.db.sql(
-		"""
-		SELECT
-			i.name,
-			i.item_name,
-			i.item_group,
-			i.standard_rate,
-			i.image,
-			COALESCE(SUM(b.actual_qty), 0) AS total_stock
-		FROM `tabItem` i
-		LEFT JOIN `tabBin` b ON b.item_code = i.name
-		WHERE i.disabled = 0 AND i.is_sales_item = 1
-		GROUP BY i.name
-		ORDER BY i.modified DESC
-		LIMIT 100
-		""",
-		as_dict=True,
-	)
+	items = _fetch_items_for_profile(profile, limit=100)
+	is_same_site = (profile.erp_source_mode or "Same ERPNext Site") == "Same ERPNext Site"
+
 	return {
-		"brand_profile": profile.as_dict(),
+		"brand_profile": _safe_profile_dict(profile),
 		"items": items,
-		"campaigns": frappe.get_list("Campaign", fields=["name", "campaign_name", "description"], limit_page_length=20),
+		"campaigns": frappe.get_list("Campaign", fields=["name", "campaign_name", "description"], limit_page_length=20)
+		if is_same_site
+		else [],
 		"coupon_codes": frappe.get_list(
 			"Coupon Code",
 			fields=["name", "coupon_name", "coupon_code", "pricing_rule", "valid_from", "valid_upto"],
 			limit_page_length=20,
-		),
+		)
+		if is_same_site
+		else [],
 		"pricing_rules": frappe.get_list(
 			"Pricing Rule",
 			filters={"disable": 0, "selling": 1},
 			fields=["name", "title", "discount_percentage", "discount_amount", "valid_from", "valid_upto"],
 			limit_page_length=20,
-		),
+		)
+		if is_same_site
+		else [],
 	}
 
 
