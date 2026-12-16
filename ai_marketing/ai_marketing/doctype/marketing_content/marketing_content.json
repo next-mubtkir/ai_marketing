@@ -160,7 +160,7 @@
   },
   {
    "fieldname": "published_url",
-   "fieldtype": "Data",
+   "fieldtype": "Small Text",
    "label": "Published URL",
    "read_only": 1
   },

@@ -83,7 +83,7 @@
   },
   {
    "fieldname": "reference_url",
-   "fieldtype": "Data",
+   "fieldtype": "Small Text",
    "label": "Reference URL"
   },
   {
