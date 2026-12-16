@@ -22,6 +22,7 @@ def _require_str(value, field_label: str) -> str:
 def _safe_profile_dict(profile) -> dict:
 	data = profile.as_dict()
 	data.pop("external_api_secret", None)
+	data.pop("wp_app_password", None)
 	return data
 
 
@@ -180,6 +181,13 @@ def get_erpnext_marketing_context(brand_profile: str) -> dict:
 	return {
 		"brand_profile": _safe_profile_dict(profile),
 		"items": items,
+		"opportunities": frappe.get_list(
+			"Marketing Opportunity",
+			filters={"brand_profile": profile.name, "status": ["in", ["New", "Accepted"]]},
+			fields=["name", "source_agent", "title", "urgency", "reference_url", "recommended_angle"],
+			order_by="creation desc",
+			limit_page_length=15,
+		),
 		"campaigns": frappe.get_list("Campaign", fields=["name", "campaign_name", "description"], limit_page_length=20)
 		if is_same_site
 		else [],
@@ -294,3 +302,108 @@ def create_lead_from_agent(
 		event_name = event.name
 
 	return {"lead": lead.name, "event": event_name}
+
+
+@frappe.whitelist()
+def log_agent_activity(
+	agent_name: str,
+	brand_profile: str = "",
+	status: str = "Success",
+	items_processed: int = 0,
+	summary: str = "",
+	n8n_execution_id: str = "",
+) -> dict:
+	"""Record an AI agent execution in Marketing Agent Log for reporting."""
+	agent_name = _require_str(agent_name, _("Agent"))
+	if status not in ("Success", "Partial", "Failed"):
+		status = "Success"
+
+	valid_brand = None
+	if brand_profile and frappe.db.exists("Brand Market Profile", brand_profile):
+		valid_brand = brand_profile
+
+	log = frappe.get_doc(
+		{
+			"doctype": "Marketing Agent Log",
+			"agent_name": agent_name,
+			"brand_profile": valid_brand,
+			"status": status,
+			"items_processed": cint(items_processed),
+			"summary": summary,
+			"n8n_execution_id": n8n_execution_id,
+		}
+	)
+	log.insert()
+	return {"log": log.name}
+
+
+@frappe.whitelist()
+def get_manager_daily_summary() -> dict:
+	"""Return aggregated activity across all agents for Hadi (Agent-11)."""
+	content_by_status = frappe.db.sql(
+		"""
+		SELECT status, COUNT(*) AS count
+		FROM `tabMarketing Content`
+		GROUP BY status
+		""",
+		as_dict=True,
+	)
+	opportunities_by_agent = frappe.db.sql(
+		"""
+		SELECT source_agent, status, COUNT(*) AS count
+		FROM `tabMarketing Opportunity`
+		GROUP BY source_agent, status
+		""",
+		as_dict=True,
+	)
+	recent_logs = frappe.db.sql(
+		"""
+		SELECT agent_name, brand_profile, status, items_processed, summary, creation
+		FROM `tabMarketing Agent Log`
+		WHERE creation >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+		ORDER BY creation DESC
+		LIMIT 50
+		""",
+		as_dict=True,
+	)
+	leads_24h = frappe.db.sql(
+		"""
+		SELECT COUNT(*) FROM `tabLead`
+		WHERE creation >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+		"""
+	)[0][0]
+	return {
+		"content_by_status": content_by_status,
+		"opportunities_by_agent": opportunities_by_agent,
+		"recent_logs": recent_logs,
+		"leads_last_24h": cint(leads_24h),
+	}
+
+
+@frappe.whitelist()
+def send_whatsapp_alert(message: str, to_number: str = "") -> dict:
+	"""Send WhatsApp alert using AI Marketing Settings gateway (non-blocking if unconfigured)."""
+	message = _require_str(message, _("Message"))
+	settings = frappe.get_single("AI Marketing Settings")
+	api_url = (settings.whatsapp_api_url or "").strip()
+	target = (to_number or settings.manager_whatsapp_number or "").strip()
+	if not (api_url and target):
+		return {"status": "skipped", "reason": "WhatsApp API URL or Manager Number not configured"}
+
+	headers = {"Content-Type": "application/json"}
+	token = settings.get_password("whatsapp_api_token", raise_exception=False)
+	if token:
+		headers["Authorization"] = f"Bearer {token}"
+
+	try:
+		resp = requests.post(
+			api_url,
+			json={"to": target, "number": target, "message": message, "text": message},
+			headers=headers,
+			timeout=10,
+		)
+		resp.raise_for_status()
+		return {"status": "sent", "to": target}
+	except Exception as exc:
+		frappe.log_error(frappe.get_traceback(), "AI Marketing: send_whatsapp_alert failed")
+		return {"status": "failed", "error": str(exc)}

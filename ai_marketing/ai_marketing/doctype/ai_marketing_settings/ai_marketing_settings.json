@@ -14,6 +14,11 @@
   "default_llm_provider",
   "column_break_ai",
   "default_image_provider",
+  "whatsapp_section",
+  "manager_whatsapp_number",
+  "whatsapp_api_url",
+  "column_break_wa",
+  "whatsapp_api_token",
   "governance_section",
   "require_manual_approval",
   "column_break_gov",
@@ -76,6 +81,32 @@
    "options": "Gemini (Nano Banana)\nFlux (Fal.ai / Replicate)\nOpenAI (GPT Image)\nHTML Template + Product Photo\nCanva"
   },
   {
+   "fieldname": "whatsapp_section",
+   "fieldtype": "Section Break",
+   "label": "WhatsApp Alerts (Reem & Hadi)"
+  },
+  {
+   "description": "Example: 9665XXXXXXXX",
+   "fieldname": "manager_whatsapp_number",
+   "fieldtype": "Data",
+   "label": "Manager WhatsApp Number"
+  },
+  {
+   "description": "Your WhatsApp Gateway endpoint (e.g., mu-wats-api or Cloud API URL)",
+   "fieldname": "whatsapp_api_url",
+   "fieldtype": "Data",
+   "label": "WhatsApp API Endpoint URL"
+  },
+  {
+   "fieldname": "column_break_wa",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "whatsapp_api_token",
+   "fieldtype": "Password",
+   "label": "WhatsApp API Token"
+  },
+  {
    "fieldname": "governance_section",
    "fieldtype": "Section Break",
    "label": "Governance & Commercials"
@@ -100,7 +131,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-15 14:44:00.000000",
+ "modified": "2026-12-16 23:00:00.000000",
  "modified_by": "Administrator",
  "module": "AI Marketing",
  "name": "AI Marketing Settings",

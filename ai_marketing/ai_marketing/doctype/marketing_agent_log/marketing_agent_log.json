@@ -1,0 +1,94 @@
+{
+ "actions": [],
+ "autoname": "MKT-LOG-.YYYY.-.#####",
+ "creation": "2026-12-16 23:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "agent_name",
+  "brand_profile",
+  "column_break_1",
+  "status",
+  "items_processed",
+  "n8n_execution_id",
+  "details_section",
+  "summary"
+ ],
+ "fields": [
+  {
+   "fieldname": "agent_name",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Agent",
+   "options": "Agent-01: Salman (Discovery)\nAgent-02: Nawaf (Trends)\nAgent-03: Turki (Competitors)\nAgent-04: Faisal (Strategy)\nAgent-05: Sarah (Content & SEO)\nAgent-06: Reem (Visuals)\nAgent-07: Khalid (Publisher)\nAgent-08: Fahad (Sales & Demo)\nAgent-09: Omar (ROI Auditor)\nAgent-10: Abdullah (Social Listener)\nAgent-11: Hadi (Executive Manager)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "brand_profile",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Brand Profile",
+   "options": "Brand Market Profile"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Success",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Success\nPartial\nFailed"
+  },
+  {
+   "default": "0",
+   "fieldname": "items_processed",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Items Processed"
+  },
+  {
+   "fieldname": "n8n_execution_id",
+   "fieldtype": "Data",
+   "label": "n8n Execution ID"
+  },
+  {
+   "fieldname": "details_section",
+   "fieldtype": "Section Break",
+   "label": "Execution Summary"
+  },
+  {
+   "fieldname": "summary",
+   "fieldtype": "Text Editor",
+   "label": "Task Summary"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-16 23:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "AI Marketing",
+ "name": "Marketing Agent Log",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

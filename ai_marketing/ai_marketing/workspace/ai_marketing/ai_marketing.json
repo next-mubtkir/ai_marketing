@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\":\"ai_mkt_header\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>AI Marketing Department</b></span>\",\"col\":12}},{\"id\":\"ai_mkt_sc_1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Brand Market Profile\",\"col\":4}},{\"id\":\"ai_mkt_sc_2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Marketing Content\",\"col\":4}},{\"id\":\"ai_mkt_sc_3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Marketing Opportunity\",\"col\":4}},{\"id\":\"ai_mkt_sc_4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Marketing Revenue Share\",\"col\":4}},{\"id\":\"ai_mkt_sc_5\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"AI Marketing Settings\",\"col\":4}}]",
+ "content": "[{\"id\":\"ai_mkt_header\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>AI Marketing Department</b></span>\",\"col\":12}},{\"id\":\"ai_mkt_sc_1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Brand Market Profile\",\"col\":4}},{\"id\":\"ai_mkt_sc_2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Marketing Content\",\"col\":4}},{\"id\":\"ai_mkt_sc_3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Marketing Opportunity\",\"col\":4}},{\"id\":\"ai_mkt_sc_4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Marketing Revenue Share\",\"col\":4}},{\"id\":\"ai_mkt_sc_5\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Marketing Agent Log\",\"col\":4}},{\"id\":\"ai_mkt_sc_6\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"AI Agents Activity Report\",\"col\":4}},{\"id\":\"ai_mkt_sc_7\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"AI Marketing Settings\",\"col\":4}}]",
  "creation": "2026-12-15 13:30:00.000000",
  "docstatus": 0,
  "doctype": "Workspace",
@@ -11,7 +11,7 @@
  "is_hidden": 0,
  "label": "AI Marketing",
  "links": [],
- "modified": "2026-12-15 13:30:00.000000",
+ "modified": "2026-12-16 23:00:00.000000",
  "modified_by": "Administrator",
  "module": "AI Marketing",
  "name": "AI Marketing",
@@ -49,6 +49,20 @@
    "label": "Marketing Revenue Share",
    "link_to": "Marketing Revenue Share",
    "type": "DocType"
+  },
+  {
+   "color": "Cyan",
+   "doc_view": "List",
+   "label": "Marketing Agent Log",
+   "link_to": "Marketing Agent Log",
+   "type": "DocType"
+  },
+  {
+   "color": "Yellow",
+   "doc_view": "Report",
+   "label": "AI Agents Activity Report",
+   "link_to": "AI Agents Activity Report",
+   "type": "Report"
   },
   {
    "color": "Grey",

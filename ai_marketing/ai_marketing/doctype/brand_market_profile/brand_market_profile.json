@@ -32,6 +32,11 @@
   "telegram_url",
   "whatsapp_number",
   "google_maps_url",
+  "publishing_credentials_section",
+  "wp_username",
+  "wp_app_password",
+  "column_break_pub_creds",
+  "telegram_chat_id",
   "positioning_section",
   "saudi_dialect",
   "target_audience",
@@ -205,6 +210,31 @@
    "fieldname": "google_maps_url",
    "fieldtype": "Data",
    "label": "Google Business Profile URL"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "publishing_credentials_section",
+   "fieldtype": "Section Break",
+   "label": "Publishing Credentials (Optional per Brand)"
+  },
+  {
+   "fieldname": "wp_username",
+   "fieldtype": "Data",
+   "label": "WordPress Username"
+  },
+  {
+   "fieldname": "wp_app_password",
+   "fieldtype": "Password",
+   "label": "WordPress Application Password"
+  },
+  {
+   "fieldname": "column_break_pub_creds",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "telegram_chat_id",
+   "fieldtype": "Data",
+   "label": "Telegram Chat / Channel ID"
   },
   {
    "fieldname": "positioning_section",
