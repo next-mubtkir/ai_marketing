@@ -44,9 +44,10 @@ def _send_discovery_webhook(brand_profile: str, site_url: str) -> None:
 	"""Background worker that posts discovery payload to n8n Agent-01."""
 	doc = frappe.get_doc("Brand Market Profile", brand_profile)
 	settings = frappe.get_single("AI Marketing Settings")
-	webhook_url = settings.n8n_base_url.rstrip("/") + (
-		settings.discovery_webhook_path or "/webhook/ai-marketing/discovery"
-	)
+	path = (settings.discovery_webhook_path or "/webhook/ai-marketing/discovery").strip()
+	if not path.startswith("/"):
+		path = "/" + path
+	webhook_url = settings.n8n_base_url.rstrip("/") + path
 
 	items = frappe.get_all(
 		"Item",
@@ -66,7 +67,7 @@ def _send_discovery_webhook(brand_profile: str, site_url: str) -> None:
 	try:
 		resp = requests.post(
 			webhook_url,
-			json=payload,
+			data=frappe.as_json(payload),
 			headers=_get_n8n_headers(settings),
 			timeout=15,
 		)
