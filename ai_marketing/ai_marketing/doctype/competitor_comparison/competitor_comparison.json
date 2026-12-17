@@ -1,0 +1,104 @@
+{
+ "actions": [],
+ "autoname": "MKT-CMP-.YYYY.-.#####",
+ "creation": "2026-12-17 12:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "brand_profile",
+  "item_code",
+  "column_break_1",
+  "service_or_product_name",
+  "our_price",
+  "last_analyzed_at",
+  "table_section",
+  "items",
+  "summary_section",
+  "overall_recommendation"
+ ],
+ "fields": [
+  {
+   "fieldname": "brand_profile",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Brand Profile",
+   "options": "Brand Market Profile",
+   "reqd": 1
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "label": "Linked Item",
+   "options": "Item"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "service_or_product_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Our Service / Product",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "our_price",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Our Price"
+  },
+  {
+   "fieldname": "last_analyzed_at",
+   "fieldtype": "Datetime",
+   "label": "Last Analyzed At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "table_section",
+   "fieldtype": "Section Break",
+   "label": "Competitors & Similar Prices Matrix"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Competitor Comparisons",
+   "options": "Competitor Comparison Item"
+  },
+  {
+   "fieldname": "summary_section",
+   "fieldtype": "Section Break",
+   "label": "Strategic Recommendation"
+  },
+  {
+   "fieldname": "overall_recommendation",
+   "fieldtype": "Text Editor",
+   "label": "Overall Pricing & Positioning Recommendation"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-17 12:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "AI Marketing",
+ "name": "Competitor Comparison",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\":\"ai_mkt_header\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>AI Marketing Department</b></span>\",\"col\":12}},{\"id\":\"ai_mkt_sc_1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Brand Market Profile\",\"col\":4}},{\"id\":\"ai_mkt_sc_2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Marketing Content\",\"col\":4}},{\"id\":\"ai_mkt_sc_3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Marketing Opportunity\",\"col\":4}},{\"id\":\"ai_mkt_sc_4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Marketing Revenue Share\",\"col\":4}},{\"id\":\"ai_mkt_sc_5\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Marketing Agent Log\",\"col\":4}},{\"id\":\"ai_mkt_sc_6\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"AI Agents Activity Report\",\"col\":4}},{\"id\":\"ai_mkt_sc_7\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"AI Marketing Settings\",\"col\":4}}]",
+ "content": "[{\"id\":\"ai_mkt_header\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>AI Marketing Department</b></span>\",\"col\":12}},{\"id\":\"ai_mkt_sc_1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Brand Market Profile\",\"col\":4}},{\"id\":\"ai_mkt_sc_2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Marketing Content\",\"col\":4}},{\"id\":\"ai_mkt_sc_3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Marketing Opportunity\",\"col\":4}},{\"id\":\"ai_mkt_sc_4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Competitor Comparison\",\"col\":4}},{\"id\":\"ai_mkt_sc_5\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Marketing Revenue Share\",\"col\":4}},{\"id\":\"ai_mkt_sc_6\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Marketing Agent Log\",\"col\":4}},{\"id\":\"ai_mkt_sc_7\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"AI Agents Activity Report\",\"col\":4}},{\"id\":\"ai_mkt_sc_8\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"AI Marketing Settings\",\"col\":4}}]",
  "creation": "2026-12-15 13:30:00.000000",
  "docstatus": 0,
  "doctype": "Workspace",
@@ -41,6 +41,13 @@
    "doc_view": "List",
    "label": "Marketing Opportunity",
    "link_to": "Marketing Opportunity",
+   "type": "DocType"
+  },
+  {
+   "color": "Red",
+   "doc_view": "List",
+   "label": "Competitor Comparison",
+   "link_to": "Competitor Comparison",
    "type": "DocType"
   },
   {

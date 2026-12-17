@@ -407,3 +407,67 @@ def send_whatsapp_alert(message: str, to_number: str = "") -> dict:
 	except Exception as exc:
 		frappe.log_error(frappe.get_traceback(), "AI Marketing: send_whatsapp_alert failed")
 		return {"status": "failed", "error": str(exc)}
+
+
+@frappe.whitelist()
+def save_keywords_from_agent(brand_profile: str, listening_keywords: str) -> dict:
+	"""Save generated Saudi keywords from Ziyad (Agent-12) into Brand Market Profile."""
+	brand_profile = _require_str(brand_profile, _("Brand Profile"))
+	doc = frappe.get_doc("Brand Market Profile", brand_profile)
+	doc.listening_keywords = (listening_keywords or "").strip()
+	doc.save()
+	return {"status": "saved", "brand_profile": brand_profile}
+
+
+@frappe.whitelist()
+def save_competitor_comparison(
+	brand_profile: str,
+	service_or_product_name: str,
+	our_price: float = 0.0,
+	item_code: str = "",
+	overall_recommendation: str = "",
+	competitors_json: str = "[]",
+) -> dict:
+	"""Create or update a Competitor Comparison matrix record from Turki (Agent-03)."""
+	brand_profile = _require_str(brand_profile, _("Brand Profile"))
+	service_or_product_name = _require_str(service_or_product_name, _("Our Service / Product"))
+
+	rows = json.loads(competitors_json) if isinstance(competitors_json, str) else (competitors_json or [])
+	valid_item = item_code if (item_code and frappe.db.exists("Item", item_code)) else None
+
+	existing = frappe.db.get_value(
+		"Competitor Comparison",
+		{"brand_profile": brand_profile, "service_or_product_name": service_or_product_name},
+		"name",
+	)
+	if existing:
+		doc = frappe.get_doc("Competitor Comparison", existing)
+		doc.items = []
+	else:
+		doc = frappe.new_doc("Competitor Comparison")
+		doc.brand_profile = brand_profile
+		doc.service_or_product_name = service_or_product_name
+
+	doc.item_code = valid_item
+	doc.our_price = frappe.utils.flt(our_price)
+	doc.last_analyzed_at = now_datetime()
+	doc.overall_recommendation = overall_recommendation
+
+	for r in rows:
+		if not isinstance(r, dict) or not r.get("competitor_name"):
+			continue
+		doc.append(
+			"items",
+			{
+				"competitor_name": str(r.get("competitor_name", ""))[:140],
+				"competitor_url": str(r.get("competitor_url", "")),
+				"similar_product_or_plan": str(r.get("similar_product_or_plan", ""))[:140],
+				"competitor_price": str(r.get("competitor_price", ""))[:140],
+				"price_difference_note": str(r.get("price_difference_note", ""))[:140],
+				"our_advantages": str(r.get("our_advantages", "")),
+				"competitor_advantages": str(r.get("competitor_advantages", "")),
+			},
+		)
+
+	doc.save()
+	return {"status": "saved", "name": doc.name}
