@@ -91,17 +91,23 @@ def _fetch_items_for_profile(profile, limit: int = 100) -> list:
 	)
 
 
-def _is_agents_enabled() -> bool:
+def _is_agents_enabled(brand_profile: str = "") -> bool:
 	val = frappe.db.get_single_value("AI Marketing Settings", "enable_ai_agents")
-	return True if val is None else bool(cint(val))
+	if val is not None and not cint(val):
+		return False
+	if brand_profile and frappe.db.exists("Brand Market Profile", brand_profile):
+		client_active = frappe.db.get_value("Brand Market Profile", brand_profile, "is_active")
+		if client_active is not None and not cint(client_active):
+			return False
+	return True
 
 
 @frappe.whitelist()
 def trigger_discovery_agent(brand_profile: str) -> dict:
 	"""Queue Brand Market Profile and ERPNext catalog context for n8n Agent-01."""
-	if not _is_agents_enabled():
-		frappe.throw(_("AI Agents are currently paused in AI Marketing Settings."))
 	brand_profile = _require_str(brand_profile, _("Brand Profile"))
+	if not _is_agents_enabled(brand_profile):
+		frappe.throw(_("AI Agents are currently paused for this client."))
 	doc = frappe.get_doc("Brand Market Profile", brand_profile)
 	doc.check_permission("write")
 
@@ -177,9 +183,9 @@ def save_discovery_audit(
 @frappe.whitelist()
 def get_erpnext_marketing_context(brand_profile: str) -> dict:
 	"""Return active items (filtered by group/mode), campaigns, and offers for n8n AI agents."""
-	if not _is_agents_enabled():
-		return {"paused": True, "items": [], "opportunities": [], "campaigns": [], "coupon_codes": [], "pricing_rules": []}
 	brand_profile = _require_str(brand_profile, _("Brand Profile"))
+	if not _is_agents_enabled(brand_profile):
+		return {"paused": True, "items": [], "opportunities": [], "campaigns": [], "coupon_codes": [], "pricing_rules": []}
 	profile = frappe.get_doc("Brand Market Profile", brand_profile)
 	profile.check_permission("read")
 	frappe.has_permission("Item", "read", throw=True)
@@ -394,14 +400,41 @@ def get_manager_daily_summary() -> dict:
 
 
 @frappe.whitelist()
-def send_whatsapp_alert(message: str, to_number: str = "") -> dict:
-	"""Send WhatsApp alert using AI Marketing Settings gateway (non-blocking if unconfigured)."""
+def send_whatsapp_alert(message: str, to_number: str = "", brand_profile: str = "") -> dict:
+	"""Send WhatsApp alert via installed mu-wats-api (WhatsApp Message) or external gateway."""
 	message = _require_str(message, _("Message"))
 	settings = frappe.get_single("AI Marketing Settings")
+
+	brand_number = ""
+	if brand_profile and frappe.db.exists("Brand Market Profile", brand_profile):
+		brand_number = frappe.db.get_value("Brand Market Profile", brand_profile, "manager_whatsapp_number") or ""
+
+	target = (to_number or brand_number or settings.manager_whatsapp_number or "").strip()
+	if not target:
+		return {"status": "skipped", "reason": "No WhatsApp target number configured"}
+
+	# 1. Prefer native mu-wats-api (frappe_whatsapp) if installed on this ERPNext site
+	if frappe.db.exists("DocType", "WhatsApp Message"):
+		try:
+			wa_doc = frappe.get_doc(
+				{
+					"doctype": "WhatsApp Message",
+					"type": "Outgoing",
+					"to": target,
+					"message": message,
+					"content_type": "text",
+				}
+			)
+			wa_doc.insert(ignore_permissions=True)
+			return {"status": "sent_via_mu_wats_api", "name": wa_doc.name, "to": target}
+		except Exception as exc:
+			frappe.log_error(frappe.get_traceback(), "AI Marketing: mu-wats-api send failed")
+			return {"status": "failed", "error": str(exc)}
+
+	# 2. Fallback to external WhatsApp HTTP gateway if configured
 	api_url = (settings.whatsapp_api_url or "").strip()
-	target = (to_number or settings.manager_whatsapp_number or "").strip()
-	if not (api_url and target):
-		return {"status": "skipped", "reason": "WhatsApp API URL or Manager Number not configured"}
+	if not api_url:
+		return {"status": "skipped", "reason": "mu-wats-api not installed and WhatsApp API URL not configured"}
 
 	headers = {"Content-Type": "application/json"}
 	token = settings.get_password("whatsapp_api_token", raise_exception=False)

@@ -6,6 +6,7 @@
  "engine": "InnoDB",
  "field_order": [
   "brand_name",
+  "is_active",
   "company",
   "industry",
   "default_project",
@@ -31,6 +32,7 @@
   "facebook_url",
   "telegram_url",
   "whatsapp_number",
+  "manager_whatsapp_number",
   "google_maps_url",
   "publishing_credentials_section",
   "wp_username",
@@ -58,6 +60,15 @@
    "label": "Brand / Activity Name",
    "reqd": 1,
    "unique": 1
+  },
+  {
+   "default": "1",
+   "description": "Uncheck to pause all AI agents for this specific client only.",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Enable Agents for This Client"
   },
   {
    "depends_on": "eval:doc.erp_source_mode=='Same ERPNext Site'",
@@ -205,6 +216,12 @@
    "fieldname": "whatsapp_number",
    "fieldtype": "Data",
    "label": "WhatsApp Business Number"
+  },
+  {
+   "description": "Receives Reem & Hadi alerts for this client (falls back to AI Marketing Settings if empty).",
+   "fieldname": "manager_whatsapp_number",
+   "fieldtype": "Data",
+   "label": "Alert WhatsApp Number"
   },
   {
    "fieldname": "google_maps_url",
