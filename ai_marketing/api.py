@@ -1,7 +1,7 @@
 import json
 import frappe
 from frappe import _
-from frappe.utils import cint, get_url, now_datetime
+from frappe.utils import cint, flt, get_url, now_datetime
 import requests
 
 
@@ -608,3 +608,160 @@ def get_unconverted_leads(days_min: int = 1, days_max: int = 14) -> list:
 		(d_max, d_min),
 		as_dict=True,
 	)
+
+
+@frappe.whitelist()
+def get_marketing_dashboard_stats(brand_profile: str = "") -> dict:
+	"""Return aggregated KPIs and breakdown statistics for the AI Marketing workspace."""
+	brand_filter = (brand_profile or "").strip()
+	if brand_filter and not frappe.db.exists("Brand Market Profile", brand_filter):
+		brand_filter = ""
+
+	bf = {"brand_profile": brand_filter} if brand_filter else {}
+
+	active_brands = frappe.db.count("Brand Market Profile", {"is_active": 1})
+	total_brands = frappe.db.count("Brand Market Profile")
+
+	where_brand = "WHERE brand_profile = %s" if brand_filter else ""
+	params = (brand_filter,) if brand_filter else ()
+
+	content_status_rows = frappe.db.sql(
+		f"""
+		SELECT COALESCE(status, 'Draft') AS status, COUNT(*) AS cnt
+		FROM `tabMarketing Content`
+		{where_brand}
+		GROUP BY status
+		""",
+		params,
+		as_dict=True,
+	)
+	content_by_status = {r["status"]: cint(r["cnt"]) for r in content_status_rows}
+	total_content = sum(content_by_status.values())
+	pending_approval_content = content_by_status.get("Pending Human Approval", 0)
+	approved_content = content_by_status.get("Approved", 0)
+	published_content = content_by_status.get("Published", 0)
+
+	published_30d_where = (
+		"WHERE status = 'Published' AND modified >= DATE_SUB(NOW(), INTERVAL 30 DAY)"
+		+ (" AND brand_profile = %s" if brand_filter else "")
+	)
+	published_30d = cint(
+		frappe.db.sql(
+			f"SELECT COUNT(*) FROM `tabMarketing Content` {published_30d_where}",
+			params,
+		)[0][0]
+	)
+
+	content_channel_rows = frappe.db.sql(
+		f"""
+		SELECT COALESCE(NULLIF(channel, ''), 'Unspecified') AS channel, COUNT(*) AS cnt
+		FROM `tabMarketing Content`
+		{where_brand}
+		GROUP BY channel
+		ORDER BY cnt DESC
+		""",
+		params,
+		as_dict=True,
+	)
+	content_by_channel = {r["channel"]: cint(r["cnt"]) for r in content_channel_rows}
+
+	new_opportunities = frappe.db.count("Marketing Opportunity", {**bf, "status": "New"})
+	high_urgency_opportunities = frappe.db.count(
+		"Marketing Opportunity", {**bf, "status": "New", "urgency": "High"}
+	)
+
+	competitor_comparisons = frappe.db.count("Competitor Comparison", bf)
+
+	log_24h_where = (
+		"WHERE creation >= DATE_SUB(NOW(), INTERVAL 24 HOUR)"
+		+ (" AND brand_profile = %s" if brand_filter else "")
+	)
+	log_24h_row = frappe.db.sql(
+		f"""
+		SELECT COUNT(*) AS runs, COALESCE(SUM(items_processed), 0) AS items
+		FROM `tabMarketing Agent Log`
+		{log_24h_where}
+		""",
+		params,
+		as_dict=True,
+	)[0]
+	agent_runs_24h = cint(log_24h_row.get("runs"))
+	agent_items_processed_24h = cint(log_24h_row.get("items"))
+
+	log_7d_where = (
+		"WHERE creation >= DATE_SUB(NOW(), INTERVAL 7 DAY)"
+		+ (" AND brand_profile = %s" if brand_filter else "")
+	)
+	log_7d_rows = frappe.db.sql(
+		f"""
+		SELECT status, COUNT(*) AS cnt
+		FROM `tabMarketing Agent Log`
+		{log_7d_where}
+		GROUP BY status
+		""",
+		params,
+		as_dict=True,
+	)
+	total_7d = sum(cint(r["cnt"]) for r in log_7d_rows)
+	success_7d = sum(cint(r["cnt"]) for r in log_7d_rows if r.get("status") == "Success")
+	agent_success_rate_7d = round((success_7d / total_7d) * 100, 1) if total_7d else 0.0
+
+	recent_logs = frappe.db.sql(
+		f"""
+		SELECT name, agent_name, brand_profile, status, items_processed, creation
+		FROM `tabMarketing Agent Log`
+		{where_brand}
+		ORDER BY creation DESC
+		LIMIT 5
+		""",
+		params,
+		as_dict=True,
+	)
+
+	rev_where = (
+		"WHERE docstatus = 1" + (" AND brand_profile = %s" if brand_filter else "")
+	)
+	rev_row = frappe.db.sql(
+		f"""
+		SELECT COALESCE(SUM(attributed_sales), 0) AS attributed_sales,
+		       COALESCE(SUM(commission_amount), 0) AS commission_amount
+		FROM `tabMarketing Revenue Share`
+		{rev_where}
+		""",
+		params,
+		as_dict=True,
+	)[0]
+
+	leads_30d = 0
+	try:
+		if frappe.db.exists("DocType", "Lead"):
+			leads_30d = cint(
+				frappe.db.sql(
+					"SELECT COUNT(*) FROM `tabLead` WHERE creation >= DATE_SUB(NOW(), INTERVAL 30 DAY)"
+				)[0][0]
+			)
+	except Exception:
+		leads_30d = 0
+
+	return {
+		"agents_enabled": _is_agents_enabled(brand_filter),
+		"active_brands": cint(active_brands),
+		"total_brands": cint(total_brands),
+		"total_content": cint(total_content),
+		"pending_approval_content": cint(pending_approval_content),
+		"approved_content": cint(approved_content),
+		"published_content": cint(published_content),
+		"published_30d": cint(published_30d),
+		"new_opportunities": cint(new_opportunities),
+		"high_urgency_opportunities": cint(high_urgency_opportunities),
+		"competitor_comparisons": cint(competitor_comparisons),
+		"agent_runs_24h": agent_runs_24h,
+		"agent_items_processed_24h": agent_items_processed_24h,
+		"agent_success_rate_7d": agent_success_rate_7d,
+		"attributed_sales_total": flt(rev_row.get("attributed_sales")),
+		"commission_total": flt(rev_row.get("commission_amount")),
+		"leads_30d": leads_30d,
+		"content_by_status": content_by_status,
+		"content_by_channel": content_by_channel,
+		"recent_logs": recent_logs,
+	}
