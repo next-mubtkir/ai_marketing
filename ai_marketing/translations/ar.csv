@@ -208,3 +208,5 @@
 "Alert WhatsApp Number","رقم واتساب التنبيهات لهذا العميل",""
 "Receives Reem & Hadi alerts for this client (falls back to AI Marketing Settings if empty).","يستقبل تنبيهات ريم وهادي لهذا العميل (يعتمد الرقم الافتراضي في الإعدادات إذا تُرك فارغاً).",""
 "AI Agents are currently paused for this client.","تم إيقاف الوكلاء حالياً لهذا العميل في ملف الهوية والسوق.",""
+"Uncheck to pause all AI agents for this Brand Profile.","أزل التحديد لإيقاف جميع الوكلاء عن ملف الهوية هذا.",""
+"mu-wats-api (WhatsApp Message) is required on this site to send WhatsApp alerts.","تطبيق الواتساب (WhatsApp Message) مطلوب على هذا الموقع لإرسال التنبيهات.",""

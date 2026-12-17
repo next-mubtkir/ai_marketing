@@ -73,7 +73,7 @@
   },
   {
    "color": "Grey",
-   "doc_view": "Single",
+   "doc_view": "List",
    "label": "AI Marketing Settings",
    "link_to": "AI Marketing Settings",
    "type": "DocType"

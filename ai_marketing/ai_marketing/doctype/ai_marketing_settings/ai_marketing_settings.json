@@ -1,9 +1,15 @@
 {
  "actions": [],
+ "autoname": "field:brand_profile",
  "creation": "2026-12-15 13:30:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "brand_profile",
+  "enable_ai_agents",
+  "column_break_top",
+  "require_manual_approval",
+  "default_revenue_share_pct",
   "n8n_section",
   "n8n_base_url",
   "n8n_webhook_secret",
@@ -15,26 +21,52 @@
   "default_image_provider",
   "column_break_ai",
   "default_video_provider",
-  "video_template_or_url",
-  "whatsapp_section",
-  "manager_whatsapp_number",
-  "whatsapp_api_url",
-  "column_break_wa",
-  "whatsapp_api_token",
-  "governance_section",
-  "enable_ai_agents",
-  "require_manual_approval",
-  "column_break_gov",
-  "default_revenue_share_pct"
+  "video_template_or_url"
  ],
  "fields": [
+  {
+   "fieldname": "brand_profile",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Brand Profile",
+   "options": "Brand Market Profile",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "1",
+   "description": "Uncheck to pause all AI agents for this Brand Profile.",
+   "fieldname": "enable_ai_agents",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Enable AI Agents"
+  },
+  {
+   "fieldname": "column_break_top",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "description": "Always require human approval inside ERPNext before Agent-07 can publish externally.",
+   "fieldname": "require_manual_approval",
+   "fieldtype": "Check",
+   "label": "Require Manual Approval Before Publishing"
+  },
+  {
+   "default": "5",
+   "fieldname": "default_revenue_share_pct",
+   "fieldtype": "Percent",
+   "label": "Default Revenue Share (%)"
+  },
   {
    "fieldname": "n8n_section",
    "fieldtype": "Section Break",
    "label": "n8n Integration"
   },
   {
-   "description": "Example: https://n8n.yourdomain.com",
+   "default": "https://n8n.mubtkir.com",
+   "description": "Example: https://n8n.mubtkir.com",
    "fieldname": "n8n_base_url",
    "fieldtype": "Data",
    "label": "n8n Base URL"
@@ -66,9 +98,10 @@
    "label": "AI & Visual Providers"
   },
   {
-   "default": "Auto",
+   "default": "OpenAI",
    "fieldname": "default_llm_provider",
    "fieldtype": "Select",
+   "in_list_view": 1,
    "label": "Default LLM Provider",
    "options": "Auto\nOpenAI\nGemini\nClaude"
   },
@@ -87,6 +120,7 @@
    "default": "None (Script Only)",
    "fieldname": "default_video_provider",
    "fieldtype": "Select",
+   "in_list_view": 1,
    "label": "Default Video Provider",
    "options": "None (Script Only)\nHeyGen (Arabic Avatar)\nCreatomate (Templates + TTS)\nShotstack (Templates + TTS)\nFal.ai (Veo / Kling / Minimax)\nKling AI (Direct API)\nOpenAI Sora\nRunway (Gen-4)\nRemotion (Self-Hosted)"
   },
@@ -96,75 +130,22 @@
    "fieldname": "video_template_or_url",
    "fieldtype": "Data",
    "label": "Video Template ID / Avatar ID / Server URL"
-  },
-  {
-   "fieldname": "whatsapp_section",
-   "fieldtype": "Section Break",
-   "label": "WhatsApp Alerts (Reem & Hadi)"
-  },
-  {
-   "description": "Example: 9665XXXXXXXX",
-   "fieldname": "manager_whatsapp_number",
-   "fieldtype": "Data",
-   "label": "Manager WhatsApp Number"
-  },
-  {
-   "description": "Your WhatsApp Gateway endpoint (e.g., mu-wats-api or Cloud API URL)",
-   "fieldname": "whatsapp_api_url",
-   "fieldtype": "Data",
-   "label": "WhatsApp API Endpoint URL"
-  },
-  {
-   "fieldname": "column_break_wa",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "whatsapp_api_token",
-   "fieldtype": "Password",
-   "label": "WhatsApp API Token"
-  },
-  {
-   "fieldname": "governance_section",
-   "fieldtype": "Section Break",
-   "label": "Governance & Commercials"
-  },
-  {
-   "default": "1",
-   "description": "Uncheck to pause all AI agents for this ERPNext site.",
-   "fieldname": "enable_ai_agents",
-   "fieldtype": "Check",
-   "label": "Enable AI Agents"
-  },
-  {
-   "default": "1",
-   "description": "Always require human approval inside ERPNext before Agent-07 can publish externally.",
-   "fieldname": "require_manual_approval",
-   "fieldtype": "Check",
-   "label": "Require Manual Approval Before Publishing"
-  },
-  {
-   "fieldname": "column_break_gov",
-   "fieldtype": "Column Break"
-  },
-  {
-   "default": "5",
-   "fieldname": "default_revenue_share_pct",
-   "fieldtype": "Percent",
-   "label": "Default Revenue Share (%)"
   }
  ],
- "issingle": 1,
+ "issingle": 0,
  "links": [],
- "modified": "2026-12-17 09:20:00.000000",
+ "modified": "2026-12-18 00:20:00.000000",
  "modified_by": "Administrator",
  "module": "AI Marketing",
  "name": "AI Marketing Settings",
+ "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [
   {
    "create": 1,
    "delete": 1,
    "email": 1,
+   "export": 1,
    "print": 1,
    "read": 1,
    "role": "System Manager",

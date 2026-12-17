@@ -5,11 +5,22 @@ from frappe.utils import cint, get_url, now_datetime
 import requests
 
 
+def _get_settings(brand_profile: str = ""):
+	"""Return per-profile AI Marketing Settings doc (or first available settings doc)."""
+	if brand_profile and frappe.db.exists("AI Marketing Settings", brand_profile):
+		return frappe.get_doc("AI Marketing Settings", brand_profile)
+	first_name = frappe.db.get_value("AI Marketing Settings", {}, "name")
+	if first_name:
+		return frappe.get_doc("AI Marketing Settings", first_name)
+	return None
+
+
 def _get_n8n_headers(settings) -> dict:
 	headers = {"Content-Type": "application/json"}
-	secret = settings.get_password("n8n_webhook_secret", raise_exception=False)
-	if secret:
-		headers["X-AI-Marketing-Secret"] = secret
+	if settings:
+		secret = settings.get_password("n8n_webhook_secret", raise_exception=False)
+		if secret:
+			headers["X-AI-Marketing-Secret"] = secret
 	return headers
 
 
@@ -92,13 +103,15 @@ def _fetch_items_for_profile(profile, limit: int = 100) -> list:
 
 
 def _is_agents_enabled(brand_profile: str = "") -> bool:
-	val = frappe.db.get_single_value("AI Marketing Settings", "enable_ai_agents")
-	if val is not None and not cint(val):
-		return False
-	if brand_profile and frappe.db.exists("Brand Market Profile", brand_profile):
-		client_active = frappe.db.get_value("Brand Market Profile", brand_profile, "is_active")
-		if client_active is not None and not cint(client_active):
-			return False
+	if brand_profile:
+		if frappe.db.exists("Brand Market Profile", brand_profile):
+			client_active = frappe.db.get_value("Brand Market Profile", brand_profile, "is_active")
+			if client_active is not None and not cint(client_active):
+				return False
+		if frappe.db.exists("AI Marketing Settings", brand_profile):
+			s_active = frappe.db.get_value("AI Marketing Settings", brand_profile, "enable_ai_agents")
+			if s_active is not None and not cint(s_active):
+				return False
 	return True
 
 
@@ -111,8 +124,8 @@ def trigger_discovery_agent(brand_profile: str) -> dict:
 	doc = frappe.get_doc("Brand Market Profile", brand_profile)
 	doc.check_permission("write")
 
-	settings = frappe.get_single("AI Marketing Settings")
-	if not settings.n8n_base_url:
+	settings = _get_settings(brand_profile)
+	if not settings or not settings.n8n_base_url:
 		frappe.throw(_("Please configure n8n Base URL in AI Marketing Settings first."))
 
 	doc.db_set("audit_status", "In Progress")
@@ -129,7 +142,11 @@ def trigger_discovery_agent(brand_profile: str) -> dict:
 def _send_discovery_webhook(brand_profile: str, site_url: str) -> None:
 	"""Background worker that posts discovery payload to n8n Agent-01."""
 	doc = frappe.get_doc("Brand Market Profile", brand_profile)
-	settings = frappe.get_single("AI Marketing Settings")
+	settings = _get_settings(brand_profile)
+	if not settings or not settings.n8n_base_url:
+		doc.db_set("audit_status", "Failed")
+		frappe.db.commit()
+		return
 	path = (settings.discovery_webhook_path or "/webhook/ai-marketing/discovery").strip()
 	if not path.startswith("/"):
 		path = "/" + path
@@ -401,57 +418,36 @@ def get_manager_daily_summary() -> dict:
 
 @frappe.whitelist()
 def send_whatsapp_alert(message: str, to_number: str = "", brand_profile: str = "") -> dict:
-	"""Send WhatsApp alert via installed mu-wats-api (WhatsApp Message) or external gateway."""
+	"""Send WhatsApp alert strictly via installed mu-wats-api (WhatsApp Message DocType)."""
 	message = _require_str(message, _("Message"))
-	settings = frappe.get_single("AI Marketing Settings")
 
 	brand_number = ""
 	if brand_profile and frappe.db.exists("Brand Market Profile", brand_profile):
 		brand_number = frappe.db.get_value("Brand Market Profile", brand_profile, "manager_whatsapp_number") or ""
+	if not brand_number:
+		brand_number = frappe.db.get_value("Brand Market Profile", {"is_active": 1}, "manager_whatsapp_number") or ""
 
-	target = (to_number or brand_number or settings.manager_whatsapp_number or "").strip()
+	target = (to_number or brand_number).strip()
 	if not target:
-		return {"status": "skipped", "reason": "No WhatsApp target number configured"}
+		return {"status": "skipped", "reason": "No Alert WhatsApp Number configured on Brand Market Profile"}
 
-	# 1. Prefer native mu-wats-api (frappe_whatsapp) if installed on this ERPNext site
-	if frappe.db.exists("DocType", "WhatsApp Message"):
-		try:
-			wa_doc = frappe.get_doc(
-				{
-					"doctype": "WhatsApp Message",
-					"type": "Outgoing",
-					"to": target,
-					"message": message,
-					"content_type": "text",
-				}
-			)
-			wa_doc.insert(ignore_permissions=True)
-			return {"status": "sent_via_mu_wats_api", "name": wa_doc.name, "to": target}
-		except Exception as exc:
-			frappe.log_error(frappe.get_traceback(), "AI Marketing: mu-wats-api send failed")
-			return {"status": "failed", "error": str(exc)}
-
-	# 2. Fallback to external WhatsApp HTTP gateway if configured
-	api_url = (settings.whatsapp_api_url or "").strip()
-	if not api_url:
-		return {"status": "skipped", "reason": "mu-wats-api not installed and WhatsApp API URL not configured"}
-
-	headers = {"Content-Type": "application/json"}
-	token = settings.get_password("whatsapp_api_token", raise_exception=False)
-	if token:
-		headers["Authorization"] = f"Bearer {token}"
+	if not frappe.db.exists("DocType", "WhatsApp Message"):
+		return {"status": "skipped", "reason": "mu-wats-api (WhatsApp Message) is not installed on this site"}
 
 	try:
-		resp = requests.post(
-			api_url,
-			json={"to": target, "number": target, "message": message, "text": message},
-			headers=headers,
-			timeout=10,
+		wa_doc = frappe.get_doc(
+			{
+				"doctype": "WhatsApp Message",
+				"type": "Outgoing",
+				"to": target,
+				"message": message,
+				"content_type": "text",
+			}
 		)
-		resp.raise_for_status()
-		return {"status": "sent", "to": target}
+		wa_doc.insert(ignore_permissions=True)
+		return {"status": "sent_via_mu_wats_api", "name": wa_doc.name, "to": target}
 	except Exception as exc:
-		frappe.log_error(frappe.get_traceback(), "AI Marketing: send_whatsapp_alert failed")
+		frappe.log_error(frappe.get_traceback(), "AI Marketing: mu-wats-api send failed")
 		return {"status": "failed", "error": str(exc)}
 
 
