@@ -200,3 +200,6 @@
 "Competitor Strengths","نقاط قوة المنافس",""
 "Agent-13: Product Growth","سلطان — تطوير المنتجات والنمو (Agent-13)",""
 "Agent-16: Paid Ads ROAS","ليلى — محللة الحملات الممولة (Agent-16)",""
+"Enable AI Agents","تفعيل تشغيل الوكلاء",""
+"Uncheck to pause all AI agents for this ERPNext site.","أزل التحديد لإيقاف جميع وكلاء التسويق الذكي عن العمل في هذا الموقع.",""
+"AI Agents are currently paused in AI Marketing Settings.","تم إيقاف وكلاء التسويق الذكي حالياً من إعدادات التسويق الذكي.",""

@@ -22,6 +22,7 @@
   "column_break_wa",
   "whatsapp_api_token",
   "governance_section",
+  "enable_ai_agents",
   "require_manual_approval",
   "column_break_gov",
   "default_revenue_share_pct"
@@ -126,6 +127,13 @@
    "fieldname": "governance_section",
    "fieldtype": "Section Break",
    "label": "Governance & Commercials"
+  },
+  {
+   "default": "1",
+   "description": "Uncheck to pause all AI agents for this ERPNext site.",
+   "fieldname": "enable_ai_agents",
+   "fieldtype": "Check",
+   "label": "Enable AI Agents"
   },
   {
    "default": "1",

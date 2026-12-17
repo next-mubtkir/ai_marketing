@@ -91,9 +91,16 @@ def _fetch_items_for_profile(profile, limit: int = 100) -> list:
 	)
 
 
+def _is_agents_enabled() -> bool:
+	val = frappe.db.get_single_value("AI Marketing Settings", "enable_ai_agents")
+	return True if val is None else bool(cint(val))
+
+
 @frappe.whitelist()
 def trigger_discovery_agent(brand_profile: str) -> dict:
 	"""Queue Brand Market Profile and ERPNext catalog context for n8n Agent-01."""
+	if not _is_agents_enabled():
+		frappe.throw(_("AI Agents are currently paused in AI Marketing Settings."))
 	brand_profile = _require_str(brand_profile, _("Brand Profile"))
 	doc = frappe.get_doc("Brand Market Profile", brand_profile)
 	doc.check_permission("write")
@@ -170,6 +177,8 @@ def save_discovery_audit(
 @frappe.whitelist()
 def get_erpnext_marketing_context(brand_profile: str) -> dict:
 	"""Return active items (filtered by group/mode), campaigns, and offers for n8n AI agents."""
+	if not _is_agents_enabled():
+		return {"paused": True, "items": [], "opportunities": [], "campaigns": [], "coupon_codes": [], "pricing_rules": []}
 	brand_profile = _require_str(brand_profile, _("Brand Profile"))
 	profile = frappe.get_doc("Brand Market Profile", brand_profile)
 	profile.check_permission("read")
@@ -212,6 +221,8 @@ def get_erpnext_marketing_context(brand_profile: str) -> dict:
 @frappe.whitelist()
 def get_approved_content(limit: int = 20) -> list:
 	"""Return ONLY manually approved content ready for Agent-07 Omni-Publisher."""
+	if not _is_agents_enabled():
+		return []
 	safe_limit = min(max(cint(limit) or 20, 1), 100)
 	return frappe.get_list(
 		"Marketing Content",
@@ -340,6 +351,8 @@ def log_agent_activity(
 @frappe.whitelist()
 def get_manager_daily_summary() -> dict:
 	"""Return aggregated activity across all agents for Hadi (Agent-11)."""
+	if not _is_agents_enabled():
+		return {"paused": True, "content_by_status": [], "opportunities_by_agent": [], "recent_logs": [], "leads_last_24h": 0}
 	content_by_status = frappe.db.sql(
 		"""
 		SELECT status, COUNT(*) AS count
@@ -476,6 +489,8 @@ def save_competitor_comparison(
 @frappe.whitelist()
 def get_product_growth_context() -> dict:
 	"""Return top/slow items, competitor insights, and opportunities for Sultan (Agent-13)."""
+	if not _is_agents_enabled():
+		return {"paused": True, "top_items_60d": [], "competitor_comparisons": [], "recent_opportunities": []}
 	top_items = frappe.db.sql(
 		"""
 		SELECT sii.item_code, sii.item_name, COUNT(*) AS invoice_count, SUM(sii.base_net_amount) AS revenue
@@ -510,6 +525,8 @@ def get_product_growth_context() -> dict:
 @frappe.whitelist()
 def get_retention_targets(inactive_days: int = 45) -> dict:
 	"""Return recent buyers (for Google review requests) and inactive customers (for win-back) for Noura (Agent-14)."""
+	if not _is_agents_enabled():
+		return {"paused": True, "recent_buyers_for_reviews": [], "inactive_customers": []}
 	days = min(max(cint(inactive_days) or 45, 7), 365)
 	recent_buyers = frappe.db.sql(
 		"""
@@ -546,6 +563,8 @@ def get_retention_targets(inactive_days: int = 45) -> dict:
 @frappe.whitelist()
 def get_unconverted_leads(days_min: int = 1, days_max: int = 14) -> list:
 	"""Return open Leads created between days_min and days_max ago for Talal (Agent-15)."""
+	if not _is_agents_enabled():
+		return []
 	d_min = min(max(cint(days_min) or 1, 0), 90)
 	d_max = min(max(cint(days_max) or 14, d_min + 1), 180)
 	return frappe.db.sql(
