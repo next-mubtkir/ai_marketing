@@ -471,3 +471,92 @@ def save_competitor_comparison(
 
 	doc.save()
 	return {"status": "saved", "name": doc.name}
+
+
+@frappe.whitelist()
+def get_product_growth_context() -> dict:
+	"""Return top/slow items, competitor insights, and opportunities for Sultan (Agent-13)."""
+	top_items = frappe.db.sql(
+		"""
+		SELECT sii.item_code, sii.item_name, COUNT(*) AS invoice_count, SUM(sii.base_net_amount) AS revenue
+		FROM `tabSales Invoice Item` sii
+		INNER JOIN `tabSales Invoice` si ON si.name = sii.parent
+		WHERE si.docstatus = 1 AND si.posting_date >= DATE_SUB(CURDATE(), INTERVAL 60 DAY)
+		GROUP BY sii.item_code, sii.item_name
+		ORDER BY revenue DESC
+		LIMIT 15
+		""",
+		as_dict=True,
+	)
+	comparisons = frappe.get_list(
+		"Competitor Comparison",
+		fields=["name", "brand_profile", "service_or_product_name", "our_price", "overall_recommendation"],
+		order_by="modified desc",
+		limit_page_length=10,
+	)
+	opportunities = frappe.get_list(
+		"Marketing Opportunity",
+		fields=["source_agent", "title", "urgency", "recommended_angle"],
+		order_by="creation desc",
+		limit_page_length=15,
+	)
+	return {
+		"top_items_60d": top_items,
+		"competitor_comparisons": comparisons,
+		"recent_opportunities": opportunities,
+	}
+
+
+@frappe.whitelist()
+def get_retention_targets(inactive_days: int = 45) -> dict:
+	"""Return recent buyers (for Google review requests) and inactive customers (for win-back) for Noura (Agent-14)."""
+	days = min(max(cint(inactive_days) or 45, 7), 365)
+	recent_buyers = frappe.db.sql(
+		"""
+		SELECT DISTINCT si.customer, si.customer_name, c.mobile_no, MAX(si.posting_date) AS last_purchase
+		FROM `tabSales Invoice` si
+		LEFT JOIN `tabCustomer` c ON c.name = si.customer
+		WHERE si.docstatus = 1
+		  AND si.posting_date BETWEEN DATE_SUB(CURDATE(), INTERVAL 7 DAY) AND DATE_SUB(CURDATE(), INTERVAL 2 DAY)
+		GROUP BY si.customer, si.customer_name, c.mobile_no
+		LIMIT 20
+		""",
+		as_dict=True,
+	)
+	inactive_customers = frappe.db.sql(
+		"""
+		SELECT si.customer, si.customer_name, c.mobile_no, MAX(si.posting_date) AS last_purchase, SUM(si.base_net_total) AS lifetime_spend
+		FROM `tabSales Invoice` si
+		LEFT JOIN `tabCustomer` c ON c.name = si.customer
+		WHERE si.docstatus = 1
+		GROUP BY si.customer, si.customer_name, c.mobile_no
+		HAVING last_purchase < DATE_SUB(CURDATE(), INTERVAL %s DAY)
+		ORDER BY lifetime_spend DESC
+		LIMIT 20
+		""",
+		(days,),
+		as_dict=True,
+	)
+	return {
+		"recent_buyers_for_reviews": recent_buyers,
+		"inactive_customers": inactive_customers,
+	}
+
+
+@frappe.whitelist()
+def get_unconverted_leads(days_min: int = 1, days_max: int = 14) -> list:
+	"""Return open Leads created between days_min and days_max ago for Talal (Agent-15)."""
+	d_min = min(max(cint(days_min) or 1, 0), 90)
+	d_max = min(max(cint(days_max) or 14, d_min + 1), 180)
+	return frappe.db.sql(
+		"""
+		SELECT name, lead_name, mobile_no, email_id, source, campaign_name, status, creation
+		FROM `tabLead`
+		WHERE status IN ('Lead', 'Open', 'Replied')
+		  AND DATE(creation) BETWEEN DATE_SUB(CURDATE(), INTERVAL %s DAY) AND DATE_SUB(CURDATE(), INTERVAL %s DAY)
+		ORDER BY creation DESC
+		LIMIT 30
+		""",
+		(d_max, d_min),
+		as_dict=True,
+	)

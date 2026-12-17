@@ -33,7 +33,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Source Agent",
-   "options": "Agent-02: Trend Scout\nAgent-03: Competitor Analyst\nAgent-10: Social Listener",
+   "options": "Agent-02: Trend Scout\nAgent-03: Competitor Analyst\nAgent-10: Social Listener\nAgent-13: Product Growth\nAgent-16: Paid Ads ROAS",
    "reqd": 1
   },
   {
