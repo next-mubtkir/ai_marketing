@@ -12,8 +12,10 @@
   "publish_webhook_path",
   "ai_providers_section",
   "default_llm_provider",
-  "column_break_ai",
   "default_image_provider",
+  "column_break_ai",
+  "default_video_provider",
+  "video_template_or_url",
   "whatsapp_section",
   "manager_whatsapp_number",
   "whatsapp_api_url",
@@ -70,15 +72,29 @@
    "options": "Auto\nOpenAI\nGemini\nClaude"
   },
   {
+   "default": "OpenAI (GPT Image)",
+   "fieldname": "default_image_provider",
+   "fieldtype": "Select",
+   "label": "Default Image Provider",
+   "options": "OpenAI (GPT Image)\nGemini (Nano Banana)\nFlux (Fal.ai / Replicate)\nHTML Template + Product Photo\nCanva"
+  },
+  {
    "fieldname": "column_break_ai",
    "fieldtype": "Column Break"
   },
   {
-   "default": "Gemini (Nano Banana)",
-   "fieldname": "default_image_provider",
+   "default": "None (Script Only)",
+   "fieldname": "default_video_provider",
    "fieldtype": "Select",
-   "label": "Default Image Provider",
-   "options": "Gemini (Nano Banana)\nFlux (Fal.ai / Replicate)\nOpenAI (GPT Image)\nHTML Template + Product Photo\nCanva"
+   "label": "Default Video Provider",
+   "options": "None (Script Only)\nHeyGen (Arabic Avatar)\nCreatomate (Templates + TTS)\nShotstack (Templates + TTS)\nFal.ai (Veo / Kling / Minimax)\nKling AI (Direct API)\nOpenAI Sora\nRunway (Gen-4)\nRemotion (Self-Hosted)"
+  },
+  {
+   "depends_on": "eval:doc.default_video_provider!='None (Script Only)'",
+   "description": "Optional: HeyGen Avatar ID, Creatomate/Shotstack Template ID, or Remotion Server URL.",
+   "fieldname": "video_template_or_url",
+   "fieldtype": "Data",
+   "label": "Video Template ID / Avatar ID / Server URL"
   },
   {
    "fieldname": "whatsapp_section",
@@ -131,7 +147,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-16 23:00:00.000000",
+ "modified": "2026-12-17 09:20:00.000000",
  "modified_by": "Administrator",
  "module": "AI Marketing",
  "name": "AI Marketing Settings",
