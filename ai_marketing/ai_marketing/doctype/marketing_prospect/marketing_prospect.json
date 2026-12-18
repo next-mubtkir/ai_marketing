@@ -1,0 +1,237 @@
+{
+ "actions": [],
+ "autoname": "MKT-PRS-.YYYY.-.#####",
+ "creation": "2026-12-18 11:20:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "prospect_name",
+  "company_name",
+  "city",
+  "industry",
+  "column_break_1",
+  "source_platform",
+  "status",
+  "recommended_service",
+  "converted_lead",
+  "contact_section",
+  "mobile_no",
+  "email_id",
+  "column_break_contact",
+  "has_website",
+  "website",
+  "maps_section",
+  "google_maps_url",
+  "column_break_maps",
+  "google_rating",
+  "google_reviews_count",
+  "social_section",
+  "instagram_url",
+  "tiktok_url",
+  "snapchat_url",
+  "column_break_social",
+  "x_url",
+  "linkedin_url",
+  "facebook_url",
+  "enrichment_section",
+  "enrichment_summary",
+  "outreach_draft"
+ ],
+ "fields": [
+  {
+   "fieldname": "prospect_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Prospect Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Company Name"
+  },
+  {
+   "fieldname": "city",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "City"
+  },
+  {
+   "fieldname": "industry",
+   "fieldtype": "Data",
+   "in_standard_filter": 1,
+   "label": "Industry"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Google Places API",
+   "fieldname": "source_platform",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Source Platform"
+  },
+  {
+   "default": "New",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "New\nEnriched\nReady for Outreach\nConverted to Lead\nIgnored"
+  },
+  {
+   "default": "Both",
+   "fieldname": "recommended_service",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Recommended Service",
+   "options": "ERPNext\nWebsite Design\nBoth\nOther"
+  },
+  {
+   "fieldname": "converted_lead",
+   "fieldtype": "Link",
+   "label": "Converted Lead",
+   "options": "Lead",
+   "read_only": 1
+  },
+  {
+   "fieldname": "contact_section",
+   "fieldtype": "Section Break",
+   "label": "Contact & Website"
+  },
+  {
+   "fieldname": "mobile_no",
+   "fieldtype": "Data",
+   "label": "Mobile No"
+  },
+  {
+   "fieldname": "email_id",
+   "fieldtype": "Data",
+   "label": "Email"
+  },
+  {
+   "fieldname": "column_break_contact",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "has_website",
+   "fieldtype": "Check",
+   "in_standard_filter": 1,
+   "label": "Has Website?"
+  },
+  {
+   "fieldname": "website",
+   "fieldtype": "Small Text",
+   "label": "Website"
+  },
+  {
+   "fieldname": "maps_section",
+   "fieldtype": "Section Break",
+   "label": "Google Maps Details"
+  },
+  {
+   "fieldname": "google_maps_url",
+   "fieldtype": "Small Text",
+   "label": "Google Maps URL"
+  },
+  {
+   "fieldname": "column_break_maps",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "google_rating",
+   "fieldtype": "Float",
+   "label": "Google Rating"
+  },
+  {
+   "fieldname": "google_reviews_count",
+   "fieldtype": "Int",
+   "label": "Google Reviews Count"
+  },
+  {
+   "fieldname": "social_section",
+   "fieldtype": "Section Break",
+   "label": "Social Media Accounts"
+  },
+  {
+   "fieldname": "instagram_url",
+   "fieldtype": "Small Text",
+   "label": "Instagram URL"
+  },
+  {
+   "fieldname": "tiktok_url",
+   "fieldtype": "Small Text",
+   "label": "TikTok URL"
+  },
+  {
+   "fieldname": "snapchat_url",
+   "fieldtype": "Small Text",
+   "label": "Snapchat URL"
+  },
+  {
+   "fieldname": "column_break_social",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "x_url",
+   "fieldtype": "Small Text",
+   "label": "X (Twitter) URL"
+  },
+  {
+   "fieldname": "linkedin_url",
+   "fieldtype": "Small Text",
+   "label": "LinkedIn URL"
+  },
+  {
+   "fieldname": "facebook_url",
+   "fieldtype": "Small Text",
+   "label": "Facebook URL"
+  },
+  {
+   "fieldname": "enrichment_section",
+   "fieldtype": "Section Break",
+   "label": "AI Analysis & Outreach"
+  },
+  {
+   "fieldname": "enrichment_summary",
+   "fieldtype": "Text Editor",
+   "label": "Enrichment Summary"
+  },
+  {
+   "fieldname": "outreach_draft",
+   "fieldtype": "Text Editor",
+   "label": "Suggested Outreach Message"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-18 11:20:00.000000",
+ "modified_by": "Administrator",
+ "module": "AI Marketing",
+ "name": "Marketing Prospect",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

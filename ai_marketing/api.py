@@ -622,39 +622,49 @@ def check_lead_exists(
 	email_id: str = "",
 	website: str = "",
 ) -> dict:
-	"""Check if a prospect already exists in Lead or Customer to prevent duplicate enrichment."""
+	"""Check if a prospect already exists in Marketing Prospect or Lead to prevent duplicates."""
 	norm_phone = _normalize_saudi_phone(mobile_no)
 	if norm_phone:
-		existing = frappe.db.sql(
-			"""
-			SELECT name FROM `tabLead`
-			WHERE RIGHT(REGEXP_REPLACE(COALESCE(mobile_no, ''), '[^0-9]', ''), 9) = %s
-			LIMIT 1
-			""",
-			(norm_phone,),
-		)
-		if existing:
-			return {"exists": True, "doctype": "Lead", "name": existing[0][0], "matched_by": "mobile_no"}
+		for dt in ("Marketing Prospect", "Lead"):
+			existing = frappe.db.sql(
+				f"""
+				SELECT name FROM `tab{dt}`
+				WHERE RIGHT(REGEXP_REPLACE(COALESCE(mobile_no, ''), '[^0-9]', ''), 9) = %s
+				LIMIT 1
+				""",
+				(norm_phone,),
+			)
+			if existing:
+				return {"exists": True, "doctype": dt, "name": existing[0][0], "matched_by": "mobile_no"}
 
 	if email_id and email_id.strip():
-		existing = frappe.db.get_value("Lead", {"email_id": email_id.strip()}, "name")
-		if existing:
-			return {"exists": True, "doctype": "Lead", "name": existing, "matched_by": "email_id"}
+		for dt in ("Marketing Prospect", "Lead"):
+			existing = frappe.db.get_value(dt, {"email_id": email_id.strip()}, "name")
+			if existing:
+				return {"exists": True, "doctype": dt, "name": existing, "matched_by": "email_id"}
 
 	if website and website.strip():
 		clean_web = website.strip().lower().replace("https://", "").replace("http://", "").rstrip("/")
-		existing = frappe.db.sql(
-			"""
-			SELECT name FROM `tabLead`
-			WHERE LOWER(COALESCE(website, '')) LIKE %s
-			LIMIT 1
-			""",
-			(f"%{clean_web}%",),
-		)
-		if existing:
-			return {"exists": True, "doctype": "Lead", "name": existing[0][0], "matched_by": "website"}
+		for dt in ("Marketing Prospect", "Lead"):
+			existing = frappe.db.sql(
+				f"""
+				SELECT name FROM `tab{dt}`
+				WHERE LOWER(COALESCE(website, '')) LIKE %s
+				LIMIT 1
+				""",
+				(f"%{clean_web}%",),
+			)
+			if existing:
+				return {"exists": True, "doctype": dt, "name": existing[0][0], "matched_by": "website"}
 
 	if lead_name and lead_name.strip():
+		if frappe.db.exists("Marketing Prospect", {"prospect_name": lead_name.strip()}):
+			return {
+				"exists": True,
+				"doctype": "Marketing Prospect",
+				"name": frappe.db.get_value("Marketing Prospect", {"prospect_name": lead_name.strip()}, "name"),
+				"matched_by": "prospect_name",
+			}
 		existing = frappe.db.get_value("Lead", {"lead_name": lead_name.strip()}, "name")
 		if existing:
 			return {"exists": True, "doctype": "Lead", "name": existing, "matched_by": "lead_name"}
@@ -670,36 +680,85 @@ def save_enriched_prospect(
 	email_id: str = "",
 	website: str = "",
 	city: str = "",
+	industry: str = "",
 	source_platform: str = "Google Places API",
+	recommended_service: str = "Both",
+	google_maps_url: str = "",
+	google_rating: float = 0.0,
+	google_reviews_count: int = 0,
+	instagram_url: str = "",
+	tiktok_url: str = "",
+	snapchat_url: str = "",
+	x_url: str = "",
+	linkedin_url: str = "",
+	facebook_url: str = "",
 	enrichment_summary: str = "",
 	outreach_draft: str = "",
 ) -> dict:
-	"""Save a deduplicated, enriched B2B prospect into ERPNext Lead for sales review."""
-	lead_name = _require_str(lead_name, _("Lead Name"))
+	"""Save a deduplicated, enriched B2B prospect into Marketing Prospect with separate structured fields."""
+	lead_name = _require_str(lead_name, _("Prospect Name"))
 	dup = check_lead_exists(lead_name=lead_name, mobile_no=mobile_no, email_id=email_id, website=website)
 	if dup.get("exists"):
 		return {"status": "skipped_duplicate", **dup}
 
-	note_body = (
-		f"<h4>مصدر العميل: {source_platform}</h4>"
-		f"<p><b>ملخص البحث والإثراء:</b><br>{enrichment_summary}</p>"
-		f"<hr><p><b>مسودة الرسالة المقترحة (للمراجعة البشرية):</b><br>{outreach_draft}</p>"
-	)
+	if recommended_service not in ("ERPNext", "Website Design", "Both", "Other"):
+		recommended_service = "Both"
 
-	valid_source = source_platform if frappe.db.exists("Lead Source", source_platform) else None
+	prospect = frappe.get_doc(
+		{
+			"doctype": "Marketing Prospect",
+			"prospect_name": lead_name,
+			"company_name": company_name or lead_name,
+			"city": city,
+			"industry": industry,
+			"source_platform": source_platform,
+			"status": "Enriched" if enrichment_summary else "New",
+			"recommended_service": recommended_service,
+			"mobile_no": mobile_no,
+			"email_id": email_id,
+			"has_website": 1 if (website or "").strip() else 0,
+			"website": website,
+			"google_maps_url": google_maps_url,
+			"google_rating": frappe.utils.flt(google_rating),
+			"google_reviews_count": cint(google_reviews_count),
+			"instagram_url": instagram_url,
+			"tiktok_url": tiktok_url,
+			"snapchat_url": snapchat_url,
+			"x_url": x_url,
+			"linkedin_url": linkedin_url,
+			"facebook_url": facebook_url,
+			"enrichment_summary": enrichment_summary,
+			"outreach_draft": outreach_draft,
+		}
+	)
+	prospect.insert()
+	return {"status": "created", "prospect": prospect.name}
+
+
+@frappe.whitelist()
+def convert_prospect_to_lead(prospect_name: str) -> dict:
+	"""Promote a reviewed Marketing Prospect into a standard ERPNext Lead."""
+	prospect_name = _require_str(prospect_name, _("Prospect Name"))
+	p = frappe.get_doc("Marketing Prospect", prospect_name)
+	if p.converted_lead:
+		return {"lead": p.converted_lead}
+
+	valid_source = p.source_platform if (p.source_platform and frappe.db.exists("Lead Source", p.source_platform)) else None
 	lead = frappe.get_doc(
 		{
 			"doctype": "Lead",
-			"lead_name": lead_name,
-			"company_name": company_name or lead_name,
-			"mobile_no": mobile_no,
-			"email_id": email_id,
-			"website": website,
-			"city": city,
+			"lead_name": p.prospect_name,
+			"company_name": p.company_name,
+			"mobile_no": p.mobile_no,
+			"email_id": p.email_id,
+			"website": p.website,
+			"city": p.city,
 			"source": valid_source,
-			"status": "Lead",
-			"notes": [{"note": note_body}],
+			"notes": [{"note": p.enrichment_summary or ""}] if p.enrichment_summary else [],
 		}
 	)
 	lead.insert()
-	return {"status": "created", "lead": lead.name}
+	p.converted_lead = lead.name
+	p.status = "Converted to Lead"
+	p.save()
+	return {"lead": lead.name}
