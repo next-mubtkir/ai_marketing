@@ -1,7 +1,7 @@
 import json
 import frappe
 from frappe import _
-from frappe.utils import cint, flt, get_url, now_datetime
+from frappe.utils import cint, get_url, now_datetime
 import requests
 
 
@@ -610,158 +610,96 @@ def get_unconverted_leads(days_min: int = 1, days_max: int = 14) -> list:
 	)
 
 
+def _normalize_saudi_phone(phone: str) -> str:
+	digits = "".join(ch for ch in (phone or "") if ch.isdigit())
+	return digits[-9:] if len(digits) >= 9 else digits
+
+
 @frappe.whitelist()
-def get_marketing_dashboard_stats(brand_profile: str = "") -> dict:
-	"""Return aggregated KPIs and breakdown statistics for the AI Marketing workspace."""
-	brand_filter = (brand_profile or "").strip()
-	if brand_filter and not frappe.db.exists("Brand Market Profile", brand_filter):
-		brand_filter = ""
+def check_lead_exists(
+	lead_name: str = "",
+	mobile_no: str = "",
+	email_id: str = "",
+	website: str = "",
+) -> dict:
+	"""Check if a prospect already exists in Lead or Customer to prevent duplicate enrichment."""
+	norm_phone = _normalize_saudi_phone(mobile_no)
+	if norm_phone:
+		existing = frappe.db.sql(
+			"""
+			SELECT name FROM `tabLead`
+			WHERE RIGHT(REGEXP_REPLACE(COALESCE(mobile_no, ''), '[^0-9]', ''), 9) = %s
+			LIMIT 1
+			""",
+			(norm_phone,),
+		)
+		if existing:
+			return {"exists": True, "doctype": "Lead", "name": existing[0][0], "matched_by": "mobile_no"}
 
-	bf = {"brand_profile": brand_filter} if brand_filter else {}
+	if email_id and email_id.strip():
+		existing = frappe.db.get_value("Lead", {"email_id": email_id.strip()}, "name")
+		if existing:
+			return {"exists": True, "doctype": "Lead", "name": existing, "matched_by": "email_id"}
 
-	active_brands = frappe.db.count("Brand Market Profile", {"is_active": 1})
-	total_brands = frappe.db.count("Brand Market Profile")
+	if website and website.strip():
+		clean_web = website.strip().lower().replace("https://", "").replace("http://", "").rstrip("/")
+		existing = frappe.db.sql(
+			"""
+			SELECT name FROM `tabLead`
+			WHERE LOWER(COALESCE(website, '')) LIKE %s
+			LIMIT 1
+			""",
+			(f"%{clean_web}%",),
+		)
+		if existing:
+			return {"exists": True, "doctype": "Lead", "name": existing[0][0], "matched_by": "website"}
 
-	where_brand = "WHERE brand_profile = %s" if brand_filter else ""
-	params = (brand_filter,) if brand_filter else ()
+	if lead_name and lead_name.strip():
+		existing = frappe.db.get_value("Lead", {"lead_name": lead_name.strip()}, "name")
+		if existing:
+			return {"exists": True, "doctype": "Lead", "name": existing, "matched_by": "lead_name"}
 
-	content_status_rows = frappe.db.sql(
-		f"""
-		SELECT COALESCE(status, 'Draft') AS status, COUNT(*) AS cnt
-		FROM `tabMarketing Content`
-		{where_brand}
-		GROUP BY status
-		""",
-		params,
-		as_dict=True,
-	)
-	content_by_status = {r["status"]: cint(r["cnt"]) for r in content_status_rows}
-	total_content = sum(content_by_status.values())
-	pending_approval_content = content_by_status.get("Pending Human Approval", 0)
-	approved_content = content_by_status.get("Approved", 0)
-	published_content = content_by_status.get("Published", 0)
+	return {"exists": False}
 
-	published_30d_where = (
-		"WHERE status = 'Published' AND modified >= DATE_SUB(NOW(), INTERVAL 30 DAY)"
-		+ (" AND brand_profile = %s" if brand_filter else "")
-	)
-	published_30d = cint(
-		frappe.db.sql(
-			f"SELECT COUNT(*) FROM `tabMarketing Content` {published_30d_where}",
-			params,
-		)[0][0]
-	)
 
-	content_channel_rows = frappe.db.sql(
-		f"""
-		SELECT COALESCE(NULLIF(channel, ''), 'Unspecified') AS channel, COUNT(*) AS cnt
-		FROM `tabMarketing Content`
-		{where_brand}
-		GROUP BY channel
-		ORDER BY cnt DESC
-		""",
-		params,
-		as_dict=True,
-	)
-	content_by_channel = {r["channel"]: cint(r["cnt"]) for r in content_channel_rows}
+@frappe.whitelist()
+def save_enriched_prospect(
+	lead_name: str,
+	company_name: str = "",
+	mobile_no: str = "",
+	email_id: str = "",
+	website: str = "",
+	city: str = "",
+	source_platform: str = "Google Places API",
+	enrichment_summary: str = "",
+	outreach_draft: str = "",
+) -> dict:
+	"""Save a deduplicated, enriched B2B prospect into ERPNext Lead for sales review."""
+	lead_name = _require_str(lead_name, _("Lead Name"))
+	dup = check_lead_exists(lead_name=lead_name, mobile_no=mobile_no, email_id=email_id, website=website)
+	if dup.get("exists"):
+		return {"status": "skipped_duplicate", **dup}
 
-	new_opportunities = frappe.db.count("Marketing Opportunity", {**bf, "status": "New"})
-	high_urgency_opportunities = frappe.db.count(
-		"Marketing Opportunity", {**bf, "status": "New", "urgency": "High"}
-	)
-
-	competitor_comparisons = frappe.db.count("Competitor Comparison", bf)
-
-	log_24h_where = (
-		"WHERE creation >= DATE_SUB(NOW(), INTERVAL 24 HOUR)"
-		+ (" AND brand_profile = %s" if brand_filter else "")
-	)
-	log_24h_row = frappe.db.sql(
-		f"""
-		SELECT COUNT(*) AS runs, COALESCE(SUM(items_processed), 0) AS items
-		FROM `tabMarketing Agent Log`
-		{log_24h_where}
-		""",
-		params,
-		as_dict=True,
-	)[0]
-	agent_runs_24h = cint(log_24h_row.get("runs"))
-	agent_items_processed_24h = cint(log_24h_row.get("items"))
-
-	log_7d_where = (
-		"WHERE creation >= DATE_SUB(NOW(), INTERVAL 7 DAY)"
-		+ (" AND brand_profile = %s" if brand_filter else "")
-	)
-	log_7d_rows = frappe.db.sql(
-		f"""
-		SELECT status, COUNT(*) AS cnt
-		FROM `tabMarketing Agent Log`
-		{log_7d_where}
-		GROUP BY status
-		""",
-		params,
-		as_dict=True,
-	)
-	total_7d = sum(cint(r["cnt"]) for r in log_7d_rows)
-	success_7d = sum(cint(r["cnt"]) for r in log_7d_rows if r.get("status") == "Success")
-	agent_success_rate_7d = round((success_7d / total_7d) * 100, 1) if total_7d else 0.0
-
-	recent_logs = frappe.db.sql(
-		f"""
-		SELECT name, agent_name, brand_profile, status, items_processed, creation
-		FROM `tabMarketing Agent Log`
-		{where_brand}
-		ORDER BY creation DESC
-		LIMIT 5
-		""",
-		params,
-		as_dict=True,
+	note_body = (
+		f"<h4>مصدر العميل: {source_platform}</h4>"
+		f"<p><b>ملخص البحث والإثراء:</b><br>{enrichment_summary}</p>"
+		f"<hr><p><b>مسودة الرسالة المقترحة (للمراجعة البشرية):</b><br>{outreach_draft}</p>"
 	)
 
-	rev_where = (
-		"WHERE docstatus = 1" + (" AND brand_profile = %s" if brand_filter else "")
+	valid_source = source_platform if frappe.db.exists("Lead Source", source_platform) else None
+	lead = frappe.get_doc(
+		{
+			"doctype": "Lead",
+			"lead_name": lead_name,
+			"company_name": company_name or lead_name,
+			"mobile_no": mobile_no,
+			"email_id": email_id,
+			"website": website,
+			"city": city,
+			"source": valid_source,
+			"status": "Lead",
+			"notes": [{"note": note_body}],
+		}
 	)
-	rev_row = frappe.db.sql(
-		f"""
-		SELECT COALESCE(SUM(attributed_sales), 0) AS attributed_sales,
-		       COALESCE(SUM(commission_amount), 0) AS commission_amount
-		FROM `tabMarketing Revenue Share`
-		{rev_where}
-		""",
-		params,
-		as_dict=True,
-	)[0]
-
-	leads_30d = 0
-	try:
-		if frappe.db.exists("DocType", "Lead"):
-			leads_30d = cint(
-				frappe.db.sql(
-					"SELECT COUNT(*) FROM `tabLead` WHERE creation >= DATE_SUB(NOW(), INTERVAL 30 DAY)"
-				)[0][0]
-			)
-	except Exception:
-		leads_30d = 0
-
-	return {
-		"agents_enabled": _is_agents_enabled(brand_filter),
-		"active_brands": cint(active_brands),
-		"total_brands": cint(total_brands),
-		"total_content": cint(total_content),
-		"pending_approval_content": cint(pending_approval_content),
-		"approved_content": cint(approved_content),
-		"published_content": cint(published_content),
-		"published_30d": cint(published_30d),
-		"new_opportunities": cint(new_opportunities),
-		"high_urgency_opportunities": cint(high_urgency_opportunities),
-		"competitor_comparisons": cint(competitor_comparisons),
-		"agent_runs_24h": agent_runs_24h,
-		"agent_items_processed_24h": agent_items_processed_24h,
-		"agent_success_rate_7d": agent_success_rate_7d,
-		"attributed_sales_total": flt(rev_row.get("attributed_sales")),
-		"commission_total": flt(rev_row.get("commission_amount")),
-		"leads_30d": leads_30d,
-		"content_by_status": content_by_status,
-		"content_by_channel": content_by_channel,
-		"recent_logs": recent_logs,
-	}
+	lead.insert()
+	return {"status": "created", "lead": lead.name}
